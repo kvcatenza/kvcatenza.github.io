@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kent Vincent Catenza</title>
+<meta name="description" content="Kent Vincent Catenza builds automation, data pipelines and AI workflows for operations: ERP implementation, data centre operations and energy research.">
+<meta name="theme-color" content="#0C0C0F">
+<meta property="og:title" content="Kent Vincent Catenza">
+<meta property="og:description" content="ERP implementation, data centre operations and renewable energy research, with live models of the work.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Doto:wght@600;800;900&display=swap">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/g-heroflow.css">
+<link rel="stylesheet" href="css/g-months.css">
+<link rel="stylesheet" href="css/g-fan.css">
+<link rel="stylesheet" href="css/g-datacentre.css">
+<link rel="stylesheet" href="css/g-career.css">
+<link rel="stylesheet" href="css/g-floatpv.css">
+<link rel="stylesheet" href="css/g-erpflow.css">
+<link rel="stylesheet" href="css/g-enclosure3d.css">
+<link rel="stylesheet" href="css/g-spark.css">
+<script>document.documentElement.classList.add('js');try{var q=/[?&]theme=(light|dark|system)/.exec(location.search);if(q)localStorage.setItem('kvc-theme',q[1]);var t=localStorage.getItem('kvc-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"Kent Vincent Catenza","jobTitle":"Forward Deployed Product Manager","worksFor":{"@type":"Organization","name":"Doss"},"alumniOf":{"@type":"CollegeOrUniversity","name":"University of the Philippines Diliman"},"address":{"@type":"PostalAddress","addressRegion":"Metro Manila","addressCountry":"PH"},"sameAs":["https://www.linkedin.com/in/kvcatenza"]}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="mobile-bar needs-js">
+  <a class="side-name" href="#top">Kent Catenza</a>
+  <button type="button" class="menu-btn" id="menu-btn" aria-controls="side" aria-expanded="false">Menu</button>
+</header>
+
+<div class="shell">
+  <aside class="side" id="side" aria-label="Site navigation">
+    <a class="side-name" href="#top">Kent Catenza</a>
+    <nav aria-label="Sections">
+      <ul class="side-nav">
+        <li><a href="#top"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 7.5 8 2.5l6 5V14H10V10H6v4H2z"/></svg>Overview</a></li>
+        <li><a href="#experience"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="5" width="12" height="9" rx="1.5"/><path d="M6 5V3h4v2"/></svg>Experience</a></li>
+        <li><a href="#research"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2h4M7 2v4L3 13.5h10L9 6V2"/></svg>Research</a></li>
+        <li><a href="#projects"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>Projects</a></li>
+      </ul>
+      <ul class="side-nav plain">
+        <li><a href="#stack">Stack</a></li>
+        <li><a href="#certifications">Certifications</a></li>
+        <li><a href="#education">Education</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+    <div class="side-tools needs-js">
+      <button type="button" class="tool" id="palette-btn" aria-haspopup="dialog">Jump to <span class="keys"><kbd>Ctrl</kbd>+<kbd>K</kbd></span></button>
+      <p class="side-status"><span class="dot" aria-hidden="true"></span>Now: automation and ERP</p>
+    </div>
+    <div class="theme-seg needs-js" role="group" aria-label="Theme">
+      <button type="button" data-mode="system" aria-pressed="true" title="System theme"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="8" rx="1"/><path d="M6 14h4M8 11v3"/></svg><span class="sr">System theme</span></button>
+      <button type="button" data-mode="light" aria-pressed="false" title="Light theme"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/></svg><span class="sr">Light theme</span></button>
+      <button type="button" data-mode="dark" aria-pressed="false" title="Dark theme"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 9.5A5.5 5.5 0 1 1 6.5 3a4.5 4.5 0 0 0 6.5 6.5z"/></svg><span class="sr">Dark theme</span></button>
+    </div>
+    <p class="side-contact">For roles, projects and research, reach me at<br><a id="mail" class="needs-js" href="#contact" data-u="kqcatenza" data-d="gmail.com">kqcatenza at gmail dot com</a><noscript>kqcatenza at gmail dot com</noscript></p>
+  </aside>
+
+  <main id="main" class="main">
+    <!-- ===== Hero ===== -->
+    <section class="hero" id="top" aria-labelledby="h-name">
+      <figure class="hero-fig"><div class="graphic hero-map" data-graphic="heroflow"></div></figure>
+      <div class="hero-text">
+        <h1 id="h-name" class="name">Kent Vincent Catenza</h1>
+        <p class="lead">I make operations run better with automation, data and AI.</p>
+        <p>I started in engineering, close to the equipment, the teams and the numbers that keep facilities running. That taught me to treat a business like any system: see how the work really flows, find where time and data leak, and fix those first.</p>
+        <p>Today I design the workflows, integrations and data foundations that turn manual, scattered processes into ones people can rely on.</p>
+        <p class="links"><a href="https://www.linkedin.com/in/kvcatenza" rel="noopener me">linkedin<span aria-hidden="true"> ↗</span></a><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5078649" rel="noopener">ssrn paper<span aria-hidden="true"> ↗</span></a><a href="#contact">email<span aria-hidden="true"> ↓</span></a></p>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="Highlights">
+      <a href="#datacentre"><b>&minus;94%</b><span>reporting time</span></a>
+      <a href="#datacentre"><b>PHP 29M+</b><span>saved, ~19% of budget</span></a>
+      <a href="#datacentre"><b>6,570 MWh</b><span>saved a year, 5 MW site</span></a>
+      <a href="#datacentre"><b>100%</b><span>uptime, Tier 3</span></a>
+    </section>
+
+    <!-- ===== 01 Experience ===== -->
+    <section class="block" id="experience" aria-labelledby="h-exp">
+      <div class="block-head"><h2 id="h-exp"><span class="idx">01</span> experience</h2><a class="more" href="#career">Career route<span aria-hidden="true"> →</span></a></div>
+      <div class="graphic g-months" data-graphic="months"></div>
+      <ul class="rows">
+        <li><a href="#career" data-role="r-doss"><span class="r-title">Forward Deployed Product Manager</span><span class="r-org">Doss. ERP implementation, data migration and integrations.</span><span class="r-date">Aug 2026 to now</span></a></li>
+        <li><a href="#career" data-role="r-stt"><span class="r-title">Data Center Site Operation Lead</span><span class="r-org">ST Telemedia Global Data Centers. Tier 3 operations, 100% uptime.</span><span class="r-date">2025 to 2026</span></a></li>
+        <li><a href="#career" data-role="r-bw"><span class="r-title">Graduate Mechanical Engineer</span><span class="r-org">Black and White Engineering. MEP design for European data centres.</span><span class="r-date">2024 to 2025</span></a></li>
+        <li><a href="#career" data-role="r-av"><span class="r-title">Intern</span><span class="r-org">AV Capital Technologies. Python data pipelines.</span><span class="r-date">2024</span></a></li>
+        <li><a href="#career" data-role="r-upcare"><span class="r-title">Researcher, Product Engineering</span><span class="r-org">UP CARE. Air quality sensor enclosure.</span><span class="r-date">2023 to 2024</span></a></li>
+      </ul>
+    </section>
+
+    <!-- ===== 02 Research ===== -->
+    <section class="block" id="research" aria-labelledby="h-res">
+      <div class="block-head"><h2 id="h-res"><span class="idx">02</span> research</h2><a class="more" href="#solar">Lake explorer<span aria-hidden="true"> →</span></a></div>
+      <a class="feature" href="#solar">
+        <span class="feature-text">
+          <span class="f-title">Techno-economic analysis of floating solar PV farms in the Philippines</span>
+          <span class="f-body">Twelve water bodies screened, a 5 MW floating and a ground-mounted array simulated at each in PVsyst. Floating panels ran cooler and delivered a higher performance ratio; ground-mounted stayed slightly cheaper.</span>
+          <span class="f-meta">With Tiu, Lustro and Danao · SSRN preprint, 2025</span>
+        </span>
+        <span class="feature-nums">
+          <span class="big"><b>84.12%</b> floating performance ratio</span>
+          <span><b>82.45%</b> ground-mounted</span>
+          <span><b>27.98%</b> floating IRR</span>
+        </span>
+      </a>
+    </section>
+
+    <!-- ===== 03 Projects ===== -->
+    <section class="block" id="projects" aria-labelledby="h-proj">
+      <div class="block-head"><h2 id="h-proj"><span class="idx">03</span> projects</h2><span class="more muted needs-js">Hover or tab through</span></div>
+      <ul class="fan" data-graphic="fan" aria-label="Projects">
+        <li><a class="card" href="#spark"><span class="card-tag">AI</span><span class="card-title">Project Spark</span><span class="card-text">Multi-agent contract review. Tech Lead.</span><span class="card-meta">Ayala AC AI/Synergy Challenge</span></a></li>
+        <li><a class="card" href="#datacentre"><span class="card-tag">Automation</span><span class="card-title">Data centre automation</span><span class="card-text">Reporting time down 94%; an AI-assisted audit saved about 19% of the site budget.</span><span class="card-meta">ST Telemedia · 2025 to 2026</span></a></li>
+        <li><a class="card" href="#erp"><span class="card-tag">Data</span><span class="card-title">ERP implementation</span><span class="card-text">Seven phases from discovery to hypercare, with the data flow.</span><span class="card-meta">Doss · 2026</span></a></li>
+        <li><a class="card" href="#solar"><span class="card-tag">Research</span><span class="card-title">Floating solar, 12 sites</span><span class="card-text">Floating vs ground-mounted PV in PVsyst. 84.12% vs 82.45% performance ratio.</span><span class="card-meta">UP Diliman · 2024</span></a></li>
+        <li><a class="card" href="#wind"><span class="card-tag">Design</span><span class="card-title">Wind blade, 20 m</span><span class="card-text">NACA 4412, QBlade BEM. Peak Cp 0.558 at TSR 5.8.</span><span class="card-meta">Design project</span></a></li>
+        <li><a class="card" href="#enclosure"><span class="card-tag">Product</span><span class="card-title">Sensor enclosure</span><span class="card-text">Redesigned for manufacturing. Cost down 30%.</span><span class="card-meta">UP CARE · 2023 to 2024</span></a></li>
+      </ul>
+    </section>
+
+    <!-- ===== 04 Stack ===== -->
+    <section class="block" id="stack" aria-labelledby="h-stack">
+      <div class="block-head"><h2 id="h-stack"><span class="idx">04</span> stack</h2><a class="more" href="#skills">Where each was used<span aria-hidden="true"> →</span></a></div>
+      <ul class="pills">
+        <li>Agentic AI</li><li>n8n</li><li>Flowise</li><li>Power Automate</li><li>Python</li><li>ETL pipelines</li><li>Supabase</li><li>Pinecone</li><li>MongoDB</li><li>Predictive analytics</li><li>Looker Studio</li><li>API integrations</li><li>Data migration</li><li>ERP delivery</li><li>Django</li><li>Flask</li><li>React</li><li>ITIL</li><li>MEP design</li><li>PVsyst</li><li>QBlade</li>
+      </ul>
+    </section>
+
+    <!-- ===== 05 Certifications ===== -->
+    <section class="block" id="certifications" aria-labelledby="h-certs">
+      <div class="block-head"><h2 id="h-certs"><span class="idx">05</span> certifications</h2><span class="more muted">8 total</span></div>
+      <ul class="cert-grid">
+        <li><span class="c-by">Google · Sep 2024</span><span class="c-name">Data Analytics</span><a class="c-verify" href="https://www.credly.com/go/5PlToi6i" rel="noopener">verify<span aria-hidden="true"> ↗</span><span class="sr"> Google Data Analytics certificate</span></a></li>
+        <li><span class="c-by">Google · Oct 2024</span><span class="c-name">Business Intelligence</span><a class="c-verify" href="https://www.credly.com/go/HPcAoCpO" rel="noopener">verify<span aria-hidden="true"> ↗</span><span class="sr"> Google Business Intelligence certificate</span></a></li>
+        <li><span class="c-by">Google · Oct 2024</span><span class="c-name">Project Management</span><a class="c-verify" href="https://www.credly.com/go/2z4aQWtM" rel="noopener">verify<span aria-hidden="true"> ↗</span><span class="sr"> Google Project Management certificate</span></a></li>
+        <li><span class="c-by">Google · Oct 2024</span><span class="c-name">Digital Marketing and E-Commerce</span><a class="c-verify" href="https://www.credly.com/go/rpoJc0Me" rel="noopener">verify<span aria-hidden="true"> ↗</span><span class="sr"> Google Digital Marketing and E-Commerce certificate</span></a></li>
+        <li><span class="c-by">Google Cloud</span><span class="c-name">Generative AI Leader</span><span class="c-note">No public badge</span></li>
+        <li><span class="c-by">McKinsey.org · Jul 2025</span><span class="c-name">Forward Program</span><span class="c-note">No public badge</span></li>
+        <li><span class="c-by">DCDA</span><span class="c-name">Data Center Design Awareness</span><span class="c-note">No public badge</span></li>
+        <li><span class="c-by">Certification</span><span class="c-name">Data Center Foundation</span><span class="c-note">No public badge</span></li>
+      </ul>
+    </section>
+
+    <div class="band">
+    <!-- ===== 06 Education ===== -->
+    <section class="block" id="education" aria-labelledby="h-edu">
+      <div class="block-head"><h2 id="h-edu"><span class="idx">06</span> education</h2></div>
+      <div class="edu-row">
+        <div><p class="r-title">BS Mechanical Engineering, magna cum laude</p><p class="r-org">University of the Philippines Diliman. Renewable energy focus. University Scholar and DOST Scholar.</p></div>
+        <span class="r-date">2020 to 2024</span>
+      </div>
+      <div class="edu-row">
+        <div><p class="r-title"><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5078649" rel="noopener">Techno Economic Analysis of Floating Solar PV Farms in the Philippines<span aria-hidden="true"> ↗</span></a></p><p class="r-org">Catenza, Tiu, Lustro and Danao. SSRN preprint.</p></div>
+        <span class="r-date">Jan 2025</span>
+      </div>
+    </section>
+
+    <!-- ===== 07 Contact ===== -->
+    <section class="block" id="contact" aria-labelledby="h-contact">
+      <div class="block-head"><h2 id="h-contact"><span class="idx">07</span> contact</h2></div>
+      <div class="contact">
+        <p class="contact-copy">For roles, projects or research collaboration, email <span class="mono-addr">kqcatenza at gmail dot com</span> or find me on <a href="https://www.linkedin.com/in/kvcatenza" rel="noopener me">LinkedIn</a>.<span class="needs-js"> The form opens a draft in your email app; nothing is sent until you send it.</span></p>
+        <form class="contact-form needs-js" id="contact-form" novalidate>
+          <div class="f-row">
+            <label for="c-name">Name<input id="c-name" name="name" autocomplete="name"></label>
+            <label for="c-topic">Topic<select id="c-topic" name="topic"><option>Role or opportunity</option><option>Consulting or project</option><option>Research or collaboration</option><option>Something else</option></select></label>
+          </div>
+          <label for="c-msg">Message<textarea id="c-msg" name="message" rows="4"></textarea></label>
+          <button type="submit" class="btn">Open email draft</button>
+        </form>
+      </div>
+    </section>
+    </div>
+
+    <footer class="foot">
+      <p>Kent Vincent Catenza · Metro Manila, Philippines</p>
+    </footer>
+  </main>
+</div>
+
+<!-- ================= PANELS ================= -->
+
+<section class="panel" id="career" aria-labelledby="h-career">
+  <div class="panel-in wrap">
+    <header class="panel-head"><h2 id="h-career">Career route</h2><button type="button" class="close needs-js" aria-label="Close and return to overview">Close</button></header>
+    <p class="panel-lede">2020 to now. Select a station to open that role.</p>
+    <div class="graphic g-wide" data-graphic="career"></div>
+    <div class="filters needs-js" role="group" aria-label="Show roles by area">
+      <button type="button" class="chip" data-filter="all" aria-pressed="true">All roles</button>
+      <button type="button" class="chip" data-filter="erp" aria-pressed="false">ERP and product</button>
+      <button type="button" class="chip" data-filter="dc" aria-pressed="false">Data centres</button>
+      <button type="button" class="chip" data-filter="eng" aria-pressed="false">Engineering and research</button>
+      <button type="button" class="chip" data-filter="soft" aria-pressed="false">Software and data</button>
+    </div>
+    <ol class="roles">
+      <li class="role" data-tags="erp soft" id="r-doss">
+        <details open>
+          <summary><span class="role-main"><span class="role-title">Forward Deployed Product Manager</span><span class="role-org">Doss</span></span><span class="role-date">Aug 2026 to present</span></summary>
+          <ul class="role-body">
+            <li>Implement ERP systems from discovery and process design through configuration, integration, user acceptance testing, go-live and hypercare.</li>
+            <li>Design workflows, data schemas and automations for supply chain, procurement, inventory, fulfilment and finance.</li>
+            <li>Cleanse, map, validate and reconcile data for migration. Configure and test API integrations between operational systems.</li>
+            <li>Produce process documentation and training, and use client feedback to improve workflows and inform product changes.</li>
+          </ul>
+        </details>
+      </li>
+      <li class="role" data-tags="dc soft erp" id="r-stt">
+        <details>
+          <summary><span class="role-main"><span class="role-title">Data Center Site Operation Lead</span><span class="role-org">ST Telemedia Global Data Centers, Quezon City</span></span><span class="role-date">Apr 2025 to Aug 2026</span></summary>
+          <ul class="role-body">
+            <li>Led 24/7 operations of a Tier 3 facility with a team of 41+, using ITIL incident, problem and change management to keep 100% uptime and full SLA compliance.</li>
+            <li>Audited the 2026 site budget with AI-assisted contract and warranty analysis, identifying PHP 29M+ in OPEX savings.</li>
+            <li>Built unified tracking across Finance, Procurement and Accounting, with zero missed vendor payments or maintenance delays.</li>
+            <li>Reduced manual reporting from 6 hours to 20 minutes and digitized preventive maintenance, saving 200+ pages and 8 hours of encoding a month.</li>
+            <li>Optimized cooling to improve PUE by 10% and Water Utilization Efficiency by 16%.</li>
+            <li>Prioritized CAPEX projects and worked on the architecture of an AI-driven power quality system to predict equipment failure.</li>
+            <li>Tech Lead for Project Spark in Ayala Group's AC AI/Synergy Challenge Season 2.</li>
+          </ul>
+        </details>
+      </li>
+      <li class="role" data-tags="eng dc" id="r-bw">
+        <details>
+          <summary><span class="role-main"><span class="role-title">Graduate Mechanical Engineer</span><span class="role-org">Black and White Engineering, Makati City</span></span><span class="role-date">Sep 2024 to Apr 2025</span></summary>
+          <ul class="role-body">
+            <li>Designed end-to-end MEP systems for European data centres, from capacity requirements to technical diagrams and 100% handover documentation.</li>
+            <li>Coordinated technical solutions across 5 multinational teams to meet global enterprise standards.</li>
+          </ul>
+        </details>
+      </li>
+      <li class="role" data-tags="soft" id="r-av">
+        <details>
+          <summary><span class="role-main"><span class="role-title">Intern</span><span class="role-org">AV Capital Technologies, remote</span></span><span class="role-date">Jul to Aug 2024</span></summary>
+          <ul class="role-body">
+            <li>Built an end-to-end Python data pipeline on the MetaTrader 5 API for real-time monitoring of 100+ forex traders.</li>
+            <li>Built an automated, rule-based trader compliance system with instant email alerts over SMTP.</li>
+            <li>Stack: Python (Django, Flask), React, Tailwind CSS, MongoDB.</li>
+          </ul>
+        </details>
+      </li>
+      <li class="role" data-tags="eng" id="r-upcare">
+        <details>
+          <summary><span class="role-main"><span class="role-title">Researcher, Product Engineering</span><span class="role-org">UP Center for Air Research in Urban Environments</span></span><span class="role-date">Sep 2023 to Jun 2024</span></summary>
+          <ul class="role-body">
+            <li>Redesigned a VOC sensor enclosure for manufacturing, reducing production cost by 30%.</li>
+            <li>Improved prototypes for a 25% gain in assembly efficiency and 15% less material waste.</li>
+          </ul>
+        </details>
+      </li>
+      <li class="role" data-tags="erp" id="r-ieclub">
+        <details>
+          <summary><span class="role-main"><span class="role-title">Project Manager</span><span class="role-org">UP Industrial Engineering Club</span></span><span class="role-date">Aug 2023 to May 2024</span></summary>
+          <ul class="role-body">
+            <li>Managed 5 market research studies with 300+ high-quality responses.</li>
+            <li>Organized 5 alumni networking events with 100+ attendees each.</li>
+          </ul>
+        </details>
+      </li>
+      <li class="role" data-tags="eng" id="r-up">
+        <details>
+          <summary><span class="role-main"><span class="role-title">BS Mechanical Engineering, magna cum laude</span><span class="role-org">University of the Philippines Diliman</span></span><span class="role-date">Sep 2020 to Jul 2024</span></summary>
+          <ul class="role-body">
+            <li>Renewable energy focus. University Scholar and DOST Scholar.</li>
+            <li>Thesis: Techno-Economic Analysis of Floating Solar PV Farms in the Philippines.</li>
+          </ul>
+        </details>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="panel" id="datacentre" aria-labelledby="h-dc">
+  <div class="panel-in wrap">
+    <header class="panel-head"><h2 id="h-dc">Data centre operations</h2><button type="button" class="close needs-js" aria-label="Close and return to overview">Close</button></header>
+    <p class="panel-lede">At ST Telemedia I led 24/7 operations of a Tier 3 site in Quezon City. I automated daily reporting from 6 hours to 20 minutes, moved preventive maintenance onto digital workflows, used AI-assisted contract analysis to find PHP 29M+ in savings, and optimized cooling to improve PUE by 10% and Water Utilization Efficiency by 16%.</p>
+    <dl class="kpi-row">
+      <div><dt>Reporting time (6 h to 20 min)</dt><dd>&minus;94%</dd></div>
+      <div><dt>Opex saved, about 19% of the 2026 budget</dt><dd>PHP 29M+</dd></div>
+      <div><dt>Energy a 10% PUE gain saves a year on a 5 MW IT load</dt><dd>6,570 MWh</dd></div>
+      <div><dt>24/7 team led</dt><dd>41+</dd></div>
+    </dl>
+    <p class="fine">Scale estimate: a 10% PUE improvement, for example from 1.50 to 1.35, on a 5 MW IT load cuts facility power by about 750 kW, around the clock: roughly 6,570 MWh a year. Water Utilization Efficiency also improved by 16%. Illustrative, not site data.</p>
+    <div class="split">
+      <div class="graphic" data-graphic="datacentre"></div>
+      <div class="sim pue-sim needs-js">
+        <h3>Where the power goes</h3>
+        <p class="pue-big"><span class="pue-label">PUE</span> <span id="pue-val">1.39</span></p>
+        <div class="stack-bar" aria-hidden="true"><span class="sb-it" id="pb-it"></span><span class="sb-cool" id="pb-cool"></span><span class="sb-elec" id="pb-elec"></span><span class="sb-oth" id="pb-oth"></span></div>
+        <ul class="legend">
+          <li><span class="sw sw-it"></span>IT load <b id="lg-it">1,000 kW</b></li>
+          <li><span class="sw sw-cool"></span>Cooling <b id="lg-cool">222 kW</b></li>
+          <li><span class="sw sw-elec"></span>Electrical losses <b id="lg-elec">120 kW</b></li>
+          <li><span class="sw sw-oth"></span>Other <b id="lg-oth">50 kW</b></li>
+        </ul>
+        <label for="cop">Cooling plant COP <output aria-live="off" id="cop-out" for="cop">4.5</output></label>
+        <input type="range" id="cop" min="2" max="8" step="0.1" value="4.5">
+        <label for="elec">Electrical losses (UPS, distribution) <output aria-live="off" id="elec-out" for="elec">12%</output></label>
+        <input type="range" id="elec" min="4" max="15" step="0.5" value="12">
+        <label for="oth">Lighting and other loads <output aria-live="off" id="oth-out" for="oth">5%</output></label>
+        <input type="range" id="oth" min="1" max="10" step="0.5" value="5">
+        <p class="fine">Illustrative model for a 1 MW IT load, not site data. PUE = total facility power ÷ IT power. Cooling power = IT heat ÷ COP.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="solar" aria-labelledby="h-solar">
+  <div class="panel-in wrap">
+    <header class="panel-head"><h2 id="h-solar">Floating solar on Philippine lakes</h2><button type="button" class="close needs-js" aria-label="Close and return to overview">Close</button></header>
+    <p class="panel-lede">Undergraduate thesis with Kristian Daniel Tiu, advised by Dr. Louis Angelo Danao. We screened Philippine water bodies for usable area and distance to a substation and a major road. Twelve qualified. We simulated a 5 MW floating array and a ground-mounted array at each in PVsyst.</p>
+    <div class="split solar-split">
+      <div class="lake-ctl">
+        <div class="rankers needs-js" role="group" aria-label="Highlight the best lake">
+          <button type="button" class="chip" data-rank="pr" aria-pressed="false">Highest performance</button>
+          <button type="button" class="chip" data-rank="lcoe" aria-pressed="false">Lowest cost</button>
+          <button type="button" class="chip" data-rank="irr" aria-pressed="false">Highest return</button>
+        </div>
+        <label class="site-pick needs-js" for="site-select">Lake<select id="site-select"></select></label>
+        <div class="readout needs-js" id="readout">
+          <div aria-live="polite" aria-atomic="true">
+            <h3 id="ro-name">Lake Mainit</h3>
+            <p class="ro-meta" id="ro-meta">13,917 of 14,206 ha usable. Annual sunlight 1,662 kWh/m².</p>
+          </div>
+          <div class="vs" id="ro-bars"></div>
+        </div>
+      </div>
+      <div class="map-wrap needs-js">
+        <svg id="map" class="map" viewBox="150 0 560 989" role="group" aria-label="Map of the Philippines with the 12 lakes studied">
+          <defs><mask id="land-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="745" height="989"><image href="assets/ph-land-mask.png" x="0" y="0" width="745" height="989"/></mask></defs>
+          <rect class="land" x="0" y="0" width="745" height="989" mask="url(#land-mask)"/>
+          <g id="leads"></g><g id="pins"></g><text id="pin-label" class="pin-label"></text>
+        </svg>
+        <p class="fine center">Base map traced from Figure 4.1 of the thesis.</p>
+      </div>
+    </div>
+
+    <div class="estimator needs-js">
+      <div class="est-copy">
+        <h3>Yield estimate for <span id="est-lake">Lake Mainit</span></h3>
+        <p>Cover part of the usable area and see the estimated capacity and annual yield. The thesis sizing allows 1 MW per hectare of usable water.</p>
+        <label for="cover">Share of usable area covered <output aria-live="off" id="cover-out" for="cover">1.0%</output></label>
+        <input type="range" id="cover" min="0.1" max="10" step="0.1" value="1">
+        <dl class="est-nums">
+          <div><dt>Capacity</dt><dd id="est-mw">139 MW</dd></div>
+          <div><dt>Estimated yield</dt><dd id="est-gwh">195 GWh a year</dd></div>
+          <div><dt>Land a ground-mounted farm would need</dt><dd id="est-land">197 to 563 ha</dd></div>
+        </dl>
+        <p class="fine">Estimate: capacity × annual sunlight × the lake's performance ratio from the thesis. PVsyst gives somewhat different figures. Land uses 3.5 to 10 acres per MW for ground-mounted PV, as cited in the thesis.</p>
+      </div>
+      <div class="graphic" data-graphic="floatpv"></div>
+    </div>
+
+    <details class="all-sites">
+      <summary>Full results for all 12 lakes</summary>
+      <div class="table-scroll">
+        <table>
+          <caption>Floating PV results per lake (thesis Tables 4.1 and 4.6)</caption>
+          <thead><tr><th scope="col">Lake</th><th scope="col">Usable area (ha)</th><th scope="col">Performance ratio (%)</th><th scope="col">Cost of electricity (USD/MW, as printed)</th><th scope="col">Return (IRR, %)</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Angat Lake</th><td>1,094</td><td>84.20</td><td>78.30</td><td>27.57</td></tr>
+            <tr><th scope="row">Bayongan Dam</th><td>160</td><td>83.94</td><td>76.30</td><td>28.40</td></tr>
+            <tr><th scope="row">Caliraya Lake</th><td>541</td><td>84.13</td><td>79.50</td><td>27.05</td></tr>
+            <tr><th scope="row">Laguna Lake</th><td>85,759</td><td>84.13</td><td>79.40</td><td>27.10</td></tr>
+            <tr><th scope="row">Lake Alindayat (Maalat)</th><td>12</td><td>84.08</td><td>73.20</td><td>29.81</td></tr>
+            <tr><th scope="row">Lake Alindayat (Matabang)</th><td>54</td><td>84.08</td><td>73.00</td><td>29.92</td></tr>
+            <tr><th scope="row">Lake Mainit</th><td>13,917</td><td>84.47</td><td>80.60</td><td>26.62</td></tr>
+            <tr><th scope="row">Lalaguna Marsh</th><td>65</td><td>84.00</td><td>82.30</td><td>25.97</td></tr>
+            <tr><th scope="row">Lumot Lake</th><td>467</td><td>84.28</td><td>81.80</td><td>26.16</td></tr>
+            <tr><th scope="row">Mapaneupe Lake</th><td>528</td><td>84.05</td><td>77.40</td><td>27.95</td></tr>
+            <tr><th scope="row">Pantabangan Lake</th><td>4,112</td><td>84.15</td><td>73.80</td><td>29.51</td></tr>
+            <tr><th scope="row">Uacon Lake</th><td>62</td><td>83.96</td><td>73.50</td><td>29.67</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="fine">Averages: performance ratio 84.12% floating against 82.45% ground-mounted; cost 77.43 against 74.02; IRR 27.98% against 31.33%. <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5078649" rel="noopener">Read the paper on SSRN</a></p>
+    </details>
+  </div>
+</section>
+
+<section class="panel" id="wind" aria-labelledby="h-wind">
+  <div class="panel-in wrap">
+    <header class="panel-head"><h2 id="h-wind">Wind turbine blade optimization</h2><button type="button" class="close needs-js" aria-label="Close and return to overview">Close</button></header>
+    <p class="panel-lede">Design project with Jose David Javier for a site in Abra de Ilog, Occidental Mindoro, where average wind speeds reach 14.6 m/s. A 20 m blade on the NACA 4412 airfoil, sized with Schmitz rotor theory and analysed with blade element momentum in QBlade. The coefficient of performance peaks at 0.558 at a tip-speed ratio of 5.8, close to the Betz limit of 0.593.</p>
+    <div class="sim wind-sim needs-js">
+      <div class="sim-chart"><svg id="cp-chart" viewBox="0 0 520 300" role="img" aria-labelledby="cp-title"><title id="cp-title">Coefficient of performance against tip-speed ratio, with the current operating point</title></svg></div>
+      <div class="sim-ctl">
+        <svg class="mini-rotor" viewBox="-60 -60 120 120" aria-hidden="true"><g id="mini-rotor"><path d="M0 0C4-14 4-40 1-56C-1-40-4-16 0 0Z"/><path d="M0 0C4-14 4-40 1-56C-1-40-4-16 0 0Z" transform="rotate(120)"/><path d="M0 0C4-14 4-40 1-56C-1-40-4-16 0 0Z" transform="rotate(240)"/><circle r="5"/></g></svg>
+        <label for="tsr">Tip-speed ratio <output aria-live="off" id="tsr-out" for="tsr">5.8</output></label>
+        <input type="range" id="tsr" min="1" max="12" step="0.1" value="5.8">
+        <label for="wind-v">Wind speed <output aria-live="off" id="wind-out" for="wind-v">14.6 m/s</output></label>
+        <input type="range" id="wind-v" min="3" max="20" step="0.1" value="14.6">
+        <dl class="sim-nums">
+          <div><dt>Cp</dt><dd id="w-cp">0.56</dd></div>
+          <div><dt>Rotor power</dt><dd id="w-p">1.54 MW</dd></div>
+          <div><dt>Rotor speed</dt><dd id="w-rpm">37.6 rpm</dd></div>
+          <div><dt>Tip speed</dt><dd id="w-tip">85 m/s</dd></div>
+        </dl>
+      </div>
+    </div>
+    <p class="fine">Model: rotor power = ½ × air density × swept area × Cp × wind speed³, with a 21.5 m rotor radius (20 m blade, 3 m hub) and 1.225 kg/m³ air, as in the report. Cp is digitized from the report's BEM curve. Power is aerodynamic, before gearbox and generator losses.</p>
+    <div class="figs">
+      <figure class="plate"><img src="assets/wind-blade.png" width="563" height="678" loading="lazy" alt="Blade geometry in QBlade: a 20 metre tapered blade divided into 15 sections from 1.5 m to 20 m."><figcaption>Blade geometry, 15 sections</figcaption></figure>
+      <figure class="plate"><img src="assets/wind-airfoil.jpg" width="1100" height="644" loading="lazy" alt="QBlade analysis of the NACA 4412 airfoil: lift and drag coefficients against angle of attack, pressure distribution and boundary layer."><figcaption>NACA 4412 airfoil: lift, drag, pressure and boundary layer</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="erp" aria-labelledby="h-erp">
+  <div class="panel-in wrap">
+    <header class="panel-head"><h2 id="h-erp">How I run an ERP implementation</h2><button type="button" class="close needs-js" aria-label="Close and return to overview">Close</button></header>
+    <p class="panel-lede">The phases I take a client through in an implementation. Select a phase to see which parts of the system it touches.</p>
+    <div class="phases needs-js" role="tablist" aria-label="Implementation phases">
+      <button role="tab" type="button" id="ph-0" aria-controls="ph-panel" aria-selected="true">Discovery</button>
+      <button role="tab" type="button" id="ph-1" aria-controls="ph-panel" aria-selected="false" tabindex="-1">Process design</button>
+      <button role="tab" type="button" id="ph-2" aria-controls="ph-panel" aria-selected="false" tabindex="-1">Configuration</button>
+      <button role="tab" type="button" id="ph-3" aria-controls="ph-panel" aria-selected="false" tabindex="-1">Data and integration</button>
+      <button role="tab" type="button" id="ph-4" aria-controls="ph-panel" aria-selected="false" tabindex="-1">Testing (UAT)</button>
+      <button role="tab" type="button" id="ph-5" aria-controls="ph-panel" aria-selected="false" tabindex="-1">Go-live</button>
+      <button role="tab" type="button" id="ph-6" aria-controls="ph-panel" aria-selected="false" tabindex="-1">Hypercare</button>
+    </div>
+    <div class="ph-panel needs-js" id="ph-panel" role="tabpanel" aria-labelledby="ph-0" tabindex="0">
+      <div class="ph-progress" aria-hidden="true"><span id="ph-fill"></span></div>
+      <h3 id="ph-title">Discovery</h3>
+      <p id="ph-text">Work directly with the client, engineering and product teams to understand how operations run today and define the requirements.</p>
+    </div>
+    <div class="graphic g-wide" data-graphic="erpflow"></div>
+    <noscript><p>Phases: discovery, process design, configuration, data and integration, testing (UAT), go-live and hypercare.</p></noscript>
+  </div>
+</section>
+
+<section class="panel" id="spark" aria-labelledby="h-spark">
+  <div class="panel-in wrap narrow">
+    <header class="panel-head"><h2 id="h-spark">Project Spark</h2><button type="button" class="close needs-js" aria-label="Close and return to overview">Close</button></header>
+    <p class="panel-lede">AI-assisted contract review. Tech Lead for a pilot in Ayala Group's AC AI/Synergy Challenge Season 2, with ACEN, Asticom and Ayala Foundation. The multi-agent workflow validates a contract, reviews it against a legal playbook, consolidates feedback and escalates to a human reviewer, who keeps the final decision.</p>
+    <div class="graphic g-wide" data-graphic="spark"></div>
+    <noscript><ol class="flow" aria-label="Contract review workflow"><li>Validation</li><li>Review</li><li>Consolidation</li><li>Escalation</li><li>Human review</li></ol></noscript>
+    <p>Built with n8n, Flowise, Supabase and Pinecone. Developed to a minimum viable product in internal user testing.</p>
+  </div>
+</section>
+
+<section class="panel" id="enclosure" aria-labelledby="h-encl">
+  <div class="panel-in wrap narrow">
+    <header class="panel-head"><h2 id="h-encl">Air quality sensor enclosure</h2><button type="button" class="close needs-js" aria-label="Close and return to overview">Close</button></header>
+    <div class="encl">
+      <div class="graphic encl-3d" data-graphic="enclosure3d"></div>
+      <noscript><figure class="plate"><img src="assets/voc-enclosure.png" width="416" height="540" loading="lazy" alt="3D render of the VOC sensor enclosure: a tall case with a sensor port on top, a mounting lug on the side and cooling slots at the base."></figure></noscript>
+      <div>
+        <p>For UP CARE's wireless volatile organic compound sensors. The enclosure was redesigned for manufacturing through a full product cycle: customer study, House of Quality, design for manufacturing, a 3D-printed prototype, and a change of material from ABS to ASA.</p>
+        <dl class="kpi-row three">
+          <div><dt>Production cost</dt><dd>&minus;30%</dd></div>
+          <div><dt>Assembly efficiency</dt><dd>+25%</dd></div>
+          <div><dt>Material waste</dt><dd>&minus;15%</dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="skills" aria-labelledby="h-skills">
+  <div class="panel-in wrap narrow">
+    <header class="panel-head"><h2 id="h-skills">Skills</h2><button type="button" class="close needs-js" aria-label="Close and return to overview">Close</button></header>
+    <p class="panel-lede">Grouped by area, with where each was applied.</p>
+    <div class="table-scroll">
+      <table class="skills-table">
+        <thead><tr><th scope="col">Area</th><th scope="col">Skills and tools</th><th scope="col">Applied at</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">ERP delivery</th><td>Process design, data migration, API integration testing, UAT, go-live, hypercare</td><td>Doss</td></tr>
+          <tr><th scope="row">Automation</th><td>n8n, Flowise, Python pipelines, ETL</td><td>Doss, ST Telemedia, Project Spark, AV Capital</td></tr>
+          <tr><th scope="row">Data and AI</th><td>Supabase, Pinecone, MongoDB, analytics, business intelligence</td><td>Project Spark, ST Telemedia, AV Capital</td></tr>
+          <tr><th scope="row">Software</th><td>Python (Django, Flask), React, Tailwind CSS, .NET 8, C#</td><td>AV Capital, personal projects</td></tr>
+          <tr><th scope="row">Operations</th><td>Tier 3 operations, ITIL, budgeting, CAPEX planning</td><td>ST Telemedia</td></tr>
+          <tr><th scope="row">Mechanical</th><td>MEP design, cooling optimization, design for manufacturing</td><td>Black and White, ST Telemedia, UP CARE</td></tr>
+          <tr><th scope="row">Simulation</th><td>PVsyst, QBlade (blade element momentum)</td><td>Thesis, wind blade project</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+
+
+<dialog class="palette" id="palette" aria-labelledby="pal-title">
+  <form method="dialog" class="pal-in">
+    <h2 id="pal-title" class="sr">Jump to a section</h2>
+    <label class="sr" for="pal-q">Search sections</label>
+    <input id="pal-q" type="search" placeholder="Jump to…" autocomplete="off" role="combobox" aria-controls="pal-list" aria-expanded="true" aria-autocomplete="list">
+    <ul id="pal-list" role="listbox" aria-label="Destinations"></ul>
+    <p class="pal-hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+  </form>
+</dialog>
+
+<script src="js/logic.js" defer></script>
+<script src="js/g-heroflow.js" defer></script>
+<script src="js/g-months.js" defer></script>
+<script src="js/g-fan.js" defer></script>
+<script src="js/g-datacentre.js" defer></script>
+<script src="js/g-career.js" defer></script>
+<script src="js/g-floatpv.js" defer></script>
+<script src="js/g-erpflow.js" defer></script>
+<script src="js/g-enclosure3d.js" defer></script>
+<script src="js/g-spark.js" defer></script>
+<script src="js/sims.js" defer></script>
+<script src="js/core.js" defer></script>
+</body>
+</html>

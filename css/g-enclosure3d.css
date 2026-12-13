@@ -1,0 +1,23 @@
+/* enclosure3d graphic: canvas drawn from tokens.css colours (read at draw time). */
+[data-graphic="enclosure3d"] { position: relative; }
+[data-graphic="enclosure3d"] .g3-stage { width: 100%; }
+[data-graphic="enclosure3d"] .g3-canvas {
+  display: block; width: 100%; max-height: 460px; cursor: grab;
+  touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  border-radius: var(--r-ctl); outline: none;
+}
+[data-graphic="enclosure3d"] .g3-canvas.g3-drag { cursor: grabbing; }
+[data-graphic="enclosure3d"] .g3-canvas:focus-visible { outline: 1px solid var(--text); outline-offset: 2px; }
+[data-graphic="enclosure3d"] .g3-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+[data-graphic="enclosure3d"] .g3-btn {
+  font: 500 13px/1 var(--font); color: var(--text); background: var(--panel-2);
+  border: 1px solid var(--line); border-radius: var(--r-ctl); padding: 9px 12px; min-height: 36px; cursor: pointer;
+  transition: border-color .15s, background-color .15s;
+}
+[data-graphic="enclosure3d"] .g3-btn:hover { border-color: var(--faint); }
+[data-graphic="enclosure3d"] .g3-btn:focus-visible { outline: 1px solid var(--text); outline-offset: 2px; }
+[data-graphic="enclosure3d"] .g3-btn[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+[data-graphic="enclosure3d"] .g3-caption { margin: 10px 0 0; font: 400 12px/1.4 var(--mono); letter-spacing: 0.04em; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) {
+  [data-graphic="enclosure3d"] .g3-btn { transition: none; }
+}

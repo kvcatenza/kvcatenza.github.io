@@ -1,0 +1,46 @@
+/* Floating PV cutaway. Colours come only from tokens.css. */
+[data-graphic="floatpv"] .fpv { display: block; width: 100%; height: auto; overflow: visible; }
+[data-graphic="floatpv"] .fpv * { vector-effect: none; }
+
+[data-graphic="floatpv"] .fpv-water { fill: var(--panel-2); }
+[data-graphic="floatpv"] .fpv-surface { fill: none; stroke: var(--teal); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+[data-graphic="floatpv"] .fpv-wave { fill: none; stroke: var(--teal); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; stroke-opacity: 0.5; }
+[data-graphic="floatpv"] .fpv-ground { fill: var(--bg); stroke: var(--faint); stroke-width: 1.5; stroke-linejoin: round; }
+
+[data-graphic="floatpv"] .fpv-float { fill: var(--panel-2); stroke: var(--muted); stroke-width: 1.5; stroke-linejoin: round; }
+[data-graphic="floatpv"] .fpv-module { fill: var(--slate); fill-opacity: 0.4; stroke: var(--slate); stroke-width: 1.5; stroke-linejoin: round; }
+[data-graphic="floatpv"] .fpv-leg { stroke: var(--muted); stroke-width: 1.5; stroke-linecap: round; }
+[data-graphic="floatpv"] .fpv-row { transition: transform 0.5s ease, opacity 0.4s ease; }
+
+[data-graphic="floatpv"] .fpv-moor { stroke: var(--muted); stroke-width: 1.5; stroke-linecap: round; }
+[data-graphic="floatpv"] .fpv-anchor { fill: var(--panel); stroke: var(--muted); stroke-width: 1.5; stroke-linejoin: round; }
+[data-graphic="floatpv"] .fpv-cable { fill: none; stroke: var(--amber); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: d 0.4s ease; }
+[data-graphic="floatpv"] .fpv-ac { fill: none; stroke: var(--amber); stroke-width: 1.5; stroke-linecap: round; }
+
+[data-graphic="floatpv"] .fpv-box { fill: var(--panel); stroke: var(--muted); stroke-width: 1.5; stroke-linejoin: round; }
+[data-graphic="floatpv"] .fpv-glyph { fill: none; stroke: var(--amber); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+[data-graphic="floatpv"] .fpv-steel { stroke: var(--muted); stroke-width: 1.5; stroke-linecap: round; }
+
+[data-graphic="floatpv"] .fpv-sun-disc { fill: var(--amber); }
+[data-graphic="floatpv"] .fpv-sun-tick { stroke: var(--amber); stroke-width: 2; stroke-linecap: round; }
+[data-graphic="floatpv"] .fpv-ray { fill: none; stroke: var(--amber); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 6 8; opacity: 0.65; }
+[data-graphic="floatpv"] .fpv-anim .fpv-ray { animation: fpv-ray 1.8s linear infinite; }
+@keyframes fpv-ray { from { stroke-dashoffset: 28; } to { stroke-dashoffset: 0; } }
+
+[data-graphic="floatpv"] .fpv-label {
+  font-family: var(--mono); font-weight: 400; font-size: 12px; letter-spacing: 0.02em; fill: var(--muted);
+  font-variant-numeric: tabular-nums;
+  paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round;
+}
+[data-graphic="floatpv"] .fpv-note { fill: var(--teal); font-weight: 500; }
+[data-graphic="floatpv"] .fpv-cap { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; fill: var(--muted); }
+[data-graphic="floatpv"] .fpv-leader { stroke: var(--faint); stroke-width: 1; stroke-linecap: round; }
+[data-graphic="floatpv"] .fpv-dot { fill: var(--faint); }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-graphic="floatpv"] .fpv-ray { animation: none !important; }
+  [data-graphic="floatpv"] .fpv-row,
+  [data-graphic="floatpv"] .fpv-cable { transition: none !important; }
+}
+[data-graphic="floatpv"] .fpv-noanim .fpv-row,
+[data-graphic="floatpv"] .fpv-noanim .fpv-cable { transition: none; }

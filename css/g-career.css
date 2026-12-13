@@ -1,0 +1,47 @@
+[data-graphic="career"] { display: block; width: 100%; font-family: var(--font); color: var(--text); }
+[data-graphic="career"] .gc-svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+[data-graphic="career"] .gc-gridline { stroke: var(--line); stroke-width: 1; opacity: .55; }
+[data-graphic="career"] .gc-axis { stroke: var(--line); stroke-width: 1.5; }
+[data-graphic="career"] .gc-tick { stroke: var(--line); stroke-width: 1.5; }
+[data-graphic="career"] .gc-year { font-family: var(--font-cond); font-size: 12px; fill: var(--muted); letter-spacing: .04em; }
+
+[data-graphic="career"] .gc-line { fill: none; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+[data-graphic="career"] .gc-line-edu { stroke: var(--teal); }
+[data-graphic="career"] .gc-line-work { stroke: var(--amber); }
+[data-graphic="career"] .gc-route { stroke: none; fill: none; }
+
+[data-graphic="career"] .gc-st { cursor: pointer; outline: none; }
+[data-graphic="career"] .gc-hit { fill: transparent; }
+[data-graphic="career"] .gc-focus { fill: none; stroke: none; }
+[data-graphic="career"] .gc-st:focus-visible .gc-focus { stroke: var(--text); stroke-width: 2; }
+[data-graphic="career"] .gc-mark { fill: var(--panel); stroke-width: 3.5; }
+[data-graphic="career"] .gc-edu .gc-mark { stroke: var(--teal); }
+[data-graphic="career"] .gc-work .gc-mark { stroke: var(--amber); }
+[data-graphic="career"] .gc-interchange .gc-mark { stroke: var(--text); stroke-width: 3.5; }
+[data-graphic="career"] .gc-st:hover .gc-mark { fill: var(--panel-2); }
+[data-graphic="career"] .gc-st:hover .gc-name { text-decoration: underline; }
+
+[data-graphic="career"] .gc-name { font-family: var(--font); font-size: 13.5px; font-weight: 600; fill: var(--text); }
+[data-graphic="career"] .gc-dates { font-family: var(--font-cond); font-size: 12px; fill: var(--muted); }
+[data-graphic="career"] .gc-name,
+[data-graphic="career"] .gc-dates { paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; }
+[data-graphic="career"] .gc-leader { stroke: var(--muted); stroke-width: 1; fill: none; opacity: .7; }
+
+[data-graphic="career"] .gc-now rect { fill: var(--amber); }
+[data-graphic="career"] .gc-now-t { font-family: var(--font-cond); font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; fill: var(--amber-ink); }
+
+[data-graphic="career"] .gc-dot { fill: var(--text); stroke: var(--panel); stroke-width: 2.5; pointer-events: none; }
+
+[data-graphic="career"] .gc-legend { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 22px; font-family: var(--font-cond); font-size: 13px; color: var(--muted); }
+[data-graphic="career"] .gc-legend li { display: flex; align-items: center; gap: 8px; }
+[data-graphic="career"] .gc-sw { display: inline-block; flex: none; }
+[data-graphic="career"] .gc-sw-edu,
+[data-graphic="career"] .gc-sw-work { width: 22px; height: 6px; border-radius: 3px; }
+[data-graphic="career"] .gc-sw-edu { background: var(--teal); }
+[data-graphic="career"] .gc-sw-work { background: var(--amber); }
+[data-graphic="career"] .gc-sw-int { width: 14px; height: 14px; border-radius: 50%; border: 3px solid var(--text); background: var(--panel); box-sizing: border-box; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-graphic="career"] * { transition: none !important; animation: none !important; }
+}

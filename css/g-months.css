@@ -1,0 +1,40 @@
+/* months graphic: dot matrix, one column per month. Colours from tokens.css only. */
+[data-graphic="months"] { position: relative; }
+[data-graphic="months"] .gm-stage { width: 100%; }
+[data-graphic="months"] .gm-scroll { display: flex; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+[data-graphic="months"] .gm-scroll::-webkit-scrollbar { display: none; }
+/* edge fades: mask starts after the sticky label column, so labels stay solid */
+[data-graphic="months"] .gm-fade-l { -webkit-mask-image: linear-gradient(to right, #000 var(--gm-lw), transparent var(--gm-lw), #000 calc(var(--gm-lw) + 32px), #000 100%); mask-image: linear-gradient(to right, #000 var(--gm-lw), transparent var(--gm-lw), #000 calc(var(--gm-lw) + 32px), #000 100%); }
+[data-graphic="months"] .gm-fade-r { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent 100%); mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent 100%); }
+[data-graphic="months"] .gm-fade-l.gm-fade-r { -webkit-mask-image: linear-gradient(to right, #000 var(--gm-lw), transparent var(--gm-lw), #000 calc(var(--gm-lw) + 32px), #000 calc(100% - 32px), transparent 100%); mask-image: linear-gradient(to right, #000 var(--gm-lw), transparent var(--gm-lw), #000 calc(var(--gm-lw) + 32px), #000 calc(100% - 32px), transparent 100%); }
+[data-graphic="months"] .gm-svg { display: block; flex: none; height: auto; overflow: visible; }
+[data-graphic="months"] .gm-labels { display: block; flex: none; position: sticky; left: 0; z-index: 2; background: var(--gm-bg, var(--panel)); }
+[data-graphic="months"] .gm-rowlabel,
+[data-graphic="months"] .gm-year { font-family: var(--mono); font-size: 12px; fill: var(--muted); letter-spacing: 0.04em; }
+[data-graphic="months"] .gm-empty { fill: var(--line); }
+[data-graphic="months"] .gm-on { fill: var(--text); fill-opacity: 0.8; transition: opacity .15s, fill-opacity .15s; }
+[data-graphic="months"] .gm-multi { fill-opacity: 1; }
+[data-graphic="months"] .gm-now { fill: var(--amber); fill-opacity: 1; }
+[data-graphic="months"] .gm-has-hl .gm-dot { opacity: 0.4; }
+[data-graphic="months"] .gm-in { animation: gm-pop .35s ease-out backwards; transform-box: fill-box; transform-origin: center; }
+@keyframes gm-pop { from { opacity: 0; transform: scale(.2); } to { opacity: 1; transform: scale(1); } }
+[data-graphic="months"] .gm-role { cursor: pointer; outline: none; }
+[data-graphic="months"] .gm-hit { fill: transparent; }
+[data-graphic="months"] .gm-ring { fill: none; stroke: var(--text); stroke-width: 1; opacity: 0; transition: opacity .12s; pointer-events: none; }
+[data-graphic="months"] .gm-active .gm-ring { opacity: 0.9; }
+[data-graphic="months"] .gm-role:focus-visible .gm-hit { stroke: var(--text); stroke-width: 1; }
+[data-graphic="months"] .gm-tip {
+  position: absolute; z-index: 5; pointer-events: none; max-width: min(320px, 100%);
+  display: flex; flex-direction: column; gap: 2px; padding: 6px 9px;
+  font: 400 11px/1.35 var(--mono); color: var(--text);
+  background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-ctl);
+}
+[data-graphic="months"] .gm-tip[hidden] { display: none; }
+[data-graphic="months"] .gm-tip-date { color: var(--muted); }
+[data-graphic="months"] .gm-caption { margin: 10px 0 0; display: flex; justify-content: space-between; gap: 12px; font: 400 12px/1.4 var(--mono); letter-spacing: 0.04em; color: var(--muted); }
+[data-graphic="months"] .gm-hint { color: var(--muted); }
+[data-graphic="months"] .gm-hint[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  [data-graphic="months"] .gm-in { animation: none; }
+  [data-graphic="months"] .gm-on, [data-graphic="months"] .gm-ring { transition: none; }
+}

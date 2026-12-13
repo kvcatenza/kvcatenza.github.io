@@ -1,0 +1,30 @@
+/* Monochrome design tokens (inspired by bryllim.com). Dark default; light via system or toggle.
+   UI is zinc monochrome; the data-series colours are only for graphics. */
+:root{
+  --bg:#0C0C0F; --panel:#131317; --panel-2:#1A1A1F; --line:#2A2A30;
+  --text:#F4F4F5; --muted:#A1A1AA; --faint:#71717A;
+  --accent:#F4F4F5; --accent-ink:#0C0C0F;
+  --amber:#E3B341; --amber-ink:#0C0C0F; --teal:#5FB7AF; --coral:#D9826B; --slate:#8E96A3; --ok:#6CCB8F;
+  --font:"Geist",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:"Geist Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --dot:"Doto","Geist Mono",ui-monospace,monospace;
+  --font-cond:var(--mono);
+  --r-tile:12px; --r-ctl:8px;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#FAFAFA; --panel:#FFFFFF; --panel-2:#F4F4F5; --line:#E4E4E7;
+    --text:#09090B; --muted:#52525B; --faint:#71717A;
+    --accent:#09090B; --accent-ink:#FAFAFA;
+    --amber:#8A5A00; --amber-ink:#FFFFFF; --teal:#13706A; --coral:#A44A33; --slate:#55606E; --ok:#1B6E3F;
+    color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#FAFAFA; --panel:#FFFFFF; --panel-2:#F4F4F5; --line:#E4E4E7;
+  --text:#09090B; --muted:#52525B; --faint:#71717A;
+  --accent:#09090B; --accent-ink:#FAFAFA;
+  --amber:#8A5A00; --amber-ink:#FFFFFF; --teal:#13706A; --coral:#A44A33; --slate:#55606E; --ok:#1B6E3F;
+  color-scheme:light;
+}
