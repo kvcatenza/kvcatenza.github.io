@@ -1,23 +1,36 @@
-/* Hero graphic "heroflow": one set of dots that morphs through the headline:
-   operations -> data -> automation -> AI -> better -> the Philippines (thesis lakes lit). */
+/* heroflow: one living system that shows the headline as a process.
+   Work items are born messy (operations), snap into a data grid, ride an automated pipeline, are routed
+   through a small AI network, and land on a live chart. Click automation or AI to switch them off and
+   watch the backlog build. The simulation (createSim / simStep) is pure and tested under Node. */
 (function (root, factory) {
   var m = factory();
   if (typeof module === 'object' && module.exports) module.exports = m;
   else { root.KVCG = root.KVCG || {}; root.KVCG.heroflow = m; }
 })(typeof self !== 'undefined' ? self : this, function () {
-  var STAGES = ['operations', 'data', 'automation', 'AI', 'better', 'philippines'];
-  var ARIA = 'Dots move from scattered operations into structured data, an automated pipeline, an AI network, a rising trend, and the Philippines with the twelve thesis sites';
-  var COLS = 48, ROWS = 60, ASPECT = ROWS / COLS;          // grid units; canvas is 1:1.25
-  var SS = 4;                                              // supersampling when sampling shapes
-  var MORPH = 1.2, HOLD = 2.4;                             // seconds (gentler values when reduced motion)
-  var PAUSE_KEY = 'kvc-hero-paused', PUSH_PX = 48;
-  var ICON_PAUSE = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>';
-  var ICON_PLAY = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
-  function soft(t) { return t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t); }
-  var CROP_X = 150, CROP_W = 560, IMG_H = 989;
-  var MASK_SRC = 'assets/ph-land-mask.png';
-  var IDX_AI = 3, IDX_AUTO = 2, IDX_OPS = 0, IDX_BETTER = 4, IDX_MAP = 5;
-  var F_TEXT = 0, F_AMBER = 1, F_DIM = 2;                  // dot flavours
+  var STAGES = ['operations', 'data', 'automation', 'AI', 'better'];
+  var NOTES = [
+    'work arrives messy, by hand',
+    'items snap into structured rows',
+    'automation on: rows drain on a pipeline (click: off)',
+    'AI on: routes items, flags anomalies (click: off)',
+    'throughput and manual steps removed, live'
+  ];
+  var NOTES_OFF = [null, null, 'automation off: items queue up (click: on)', 'AI off: anomalies slip through (click: on)', null];
+  var IDLE_NOTE = 'hover a stage; click automation or AI';
+  var ARIA = 'Live animation of the headline as a process: work items arrive messy in operations, snap into a data grid, ride an automated pipeline, are routed through an AI network, and land on a rising line chart. Clicking automation or AI switches it off and a backlog builds.';
+
+  /* ---------- geometry (grid units, canvas is 48 x 60) ---------- */
+  var W = 48, H = 60, ASPECT = H / W;
+  var BANDS = [0, 9, 24, 34, 46, 60];
+  var GC = 8, GR = 3, NCELL = GC * GR, CELL_X0 = 8, CELL_DX = 32 / 7, CELL_Y0 = 13.2, CELL_DY = 2.7;
+  var BCOLS = 18, BROWS = 3, NSLOT = BCOLS * BROWS;
+  var PL = [[6, 28.4], [42, 28.4], [42, 32.6], [6, 32.6]], SEG = [36, 4.2, 36], PLEN = 76.2;
+  var NODE_X = [12, 24, 36, 8, 19, 30, 40, 16, 32];
+  var NODE_Y = [38.6, 38.6, 38.6, 41.6, 41.6, 41.6, 41.6, 44.4, 44.4];
+  var CH_N = 36, CH_X0 = 8, CH_X1 = 40, CH_YT = 52.4, CH_YB = 58.8, CH_SPAN = 110, SAMPLE_DT = 0.6;
+  var POOL = 220;
+  var OPS = 1, TOCELL = 2, INCELL = 3, TOBACK = 4, INBACK = 5, MERGE = 6, PIPE = 7, TOAI = 8, TOCHART = 9;
+  var PICK_RATE = { spawn: 6, drainAuto: 8, drainManual: 0.7, pBad: 0.14 };
 
   /* ---------- pure helpers ---------- */
   function ease(t) {
@@ -26,530 +39,461 @@
     return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   }
   function lerp(a, b, t) { return a + (b - a) * t; }
-  function resample(points, n) {
-    var m = points.length, out = [], i;
-    if (!m || n <= 0) return out;
-    for (i = 0; i < n; i++) out.push(points[Math.floor(i * m / n)]);
+  function fmt(n) {
+    var s = String(Math.max(0, Math.round(n))), out = '', i;
+    for (i = 0; i < s.length; i++) { if (i && (s.length - i) % 3 === 0) out += ','; out += s.charAt(i); }
     return out;
   }
-  function gridPoints(cols, rows, box) {
-    var out = [], r, c;
-    for (r = 0; r < rows; r++) for (c = 0; c < cols; c++) {
-      out.push({ x: box.x + (c + 0.5) * box.w / cols, y: box.y + (r + 0.5) * box.h / rows });
-    }
-    return out;
+  function rnd(S) {
+    S.rs = (S.rs + 0x6D2B79F5) >>> 0;
+    var t = S.rs;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   }
-  function rng(seed) {
-    var a = seed >>> 0;
-    return function () {
-      a = (a + 0x6D2B79F5) >>> 0;
-      var t = a;
-      t = Math.imul(t ^ (t >>> 15), t | 1);
-      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  function cellX(c) { return CELL_X0 + (c % GC) * CELL_DX; }
+  function cellY(c) { return CELL_Y0 + Math.floor(c / GC) * CELL_DY; }
+  function slotX(k) { return 6 + (k % BCOLS) * (36 / (BCOLS - 1)); }
+  function slotY(k) { return 20.9 + Math.floor(k / BCOLS) * 1.4; }
+  var PX = 0, PY = 0;                                      // scratch output of pathPos
+  function pathPos(u) {
+    if (u < SEG[0]) { PX = PL[0][0] + u; PY = PL[0][1]; }
+    else if (u < SEG[0] + SEG[1]) { PX = PL[1][0]; PY = PL[1][1] + (u - SEG[0]); }
+    else { PX = PL[2][0] - (u - SEG[0] - SEG[1]); PY = PL[2][1]; }
+  }
+  function bandOf(y) {
+    for (var b = 0; b < 5; b++) if (y < BANDS[b + 1]) return b;
+    return 4;
+  }
+
+  /* ---------- simulation ---------- */
+  function createSim(seed) {
+    var S = {
+      time: 0, rs: ((seed >>> 0) || 1), spawnAcc: 0, drainAcc: 0, seq: 0, belt: 0, sampleT: 0, cum: 0,
+      processed: 0, caught: 0, missed: 0, remW: 0, totW: 0, headPulse: 0, freeTop: POOL,
+      nOps: 0, nCell: 0, nBack: 0, nPipe: 0,
+      x: new Float32Array(POOL), y: new Float32Array(POOL), wx: new Float32Array(POOL), wy: new Float32Array(POOL),
+      t: new Float32Array(POOL), u: new Float32Array(POOL), age: new Float32Array(POOL),
+      st: new Uint8Array(POOL), leg: new Uint8Array(POOL), bad: new Uint8Array(POOL), flag: new Uint8Array(POOL),
+      auto: new Uint8Array(POOL), aiu: new Uint8Array(POOL), r1: new Uint8Array(POOL), r2: new Uint8Array(POOL), r3: new Uint8Array(POOL),
+      cellOf: new Int16Array(POOL), slotOf: new Int16Array(POOL), seqOf: new Int32Array(POOL), freeStk: new Int16Array(POOL),
+      cellOcc: new Int16Array(NCELL).fill(-1), slotOcc: new Int16Array(NSLOT).fill(-1),
+      lit: new Float32Array(20), series: new Float32Array(CH_N)
     };
-  }
-  function snapHalf(v) { return Math.floor(v) + 0.5; }
-
-  /* ---------- target builders (browser only: use offscreen canvases) ---------- */
-  /* draw(g) receives [textCtx, amberCtx, dimCtx], already scaled so 1 unit = 1 grid cell. */
-  function sampleShapes(draw, extra) {
-    var W = COLS * SS, H = ROWS * SS, ctxs = [], datas = [], i;
-    for (i = 0; i < 3; i++) {
-      var c = document.createElement('canvas');
-      c.width = W; c.height = H;
-      var g = c.getContext('2d', { willReadFrequently: true });
-      g.setTransform(SS, 0, 0, SS, 0, 0);
-      g.lineCap = 'round'; g.lineJoin = 'round';
-      g.fillStyle = '#000'; g.strokeStyle = '#000';
-      ctxs.push(g);
-    }
-    draw(ctxs);
-    for (i = 0; i < 3; i++) datas.push(ctxs[i].getImageData(0, 0, W, H).data);
-    var map = {}, order = [F_AMBER, F_TEXT, F_DIM];       // priority when cells collide
-    function cov(d, cx, cy) {
-      var s = 0, x, y;
-      for (y = 0; y < SS; y++) for (x = 0; x < SS; x++) s += d[(((cy * SS + y) * W) + cx * SS + x) * 4 + 3];
-      return s / (SS * SS * 255);
-    }
-    var cy, cx, k, f;
-    for (cy = 0; cy < ROWS; cy++) for (cx = 0; cx < COLS; cx++) {
-      for (k = 0; k < 3; k++) {
-        f = order[k];
-        if (cov(datas[f], cx, cy) >= 0.42) { map[cy * COLS + cx] = f; break; }
-      }
-    }
-    if (extra) extra.forEach(function (p) {
-      var key = Math.floor(p.y) * COLS + Math.floor(p.x);
-      if (p.f === F_AMBER || map[key] === undefined) map[key] = p.f;
-    });
-    var pts = [];
-    Object.keys(map).forEach(function (key) {
-      key = +key;
-      pts.push({ x: (key % COLS) + 0.5, y: Math.floor(key / COLS) + 0.5, f: map[key] });
-    });
-    return pts;
+    for (var i = 0; i < POOL; i++) S.freeStk[i] = POOL - 1 - i;
+    return S;
   }
 
-  function ring(g, x, y, r) { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.stroke(); }
-  function disc(g, x, y, r) { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); }
-  function line(g, x1, y1, x2, y2) { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); }
+  function spawn(S) {
+    if (!S.freeTop) return;
+    var i = S.freeStk[--S.freeTop];
+    S.x[i] = 4 + rnd(S) * 40; S.y[i] = 3.2 + rnd(S) * 5; S.wx[i] = 0; S.wy[i] = 0;
+    S.st[i] = OPS; S.t[i] = 1.2 + rnd(S) * 1.6; S.age[i] = 0; S.leg[i] = 0;
+    S.bad[i] = rnd(S) < PICK_RATE.pBad ? 1 : 0; S.flag[i] = 0; S.auto[i] = 0; S.aiu[i] = 0;
+    S.seqOf[i] = S.seq++;
+  }
 
-  function buildOperations() {
-    var r = rng(7);
-    var boxes = [
-      [12, 14, 13, 9, -0.12], [33, 11, 11, 8, 0.1], [24, 28, 15, 11, 0.07], [9, 34, 9, 12, 0.15],
-      [38, 37, 13, 9, -0.1], [19, 47, 14, 9, 0.05], [38, 51, 9, 6, -0.14]
-    ];
-    var stray = [];
-    var i;
-    for (i = 0; i < 26; i++) stray.push({ x: 2 + r() * 44, y: 3 + r() * 54, f: F_DIM });
-    return sampleShapes(function (G) {
-      var t = G[F_TEXT], d = G[F_DIM];
-      t.lineWidth = 1.2; d.lineWidth = 1.1;
-      boxes.forEach(function (b) {
-        [t, d].forEach(function (g) {
-          g.save(); g.translate(b[0], b[1]); g.rotate(b[4]);
-        });
-        t.strokeRect(-b[2] / 2, -b[3] / 2, b[2], b[3]);
-        var n = Math.max(1, Math.floor((b[3] - 3) / 2.4)), j;
-        for (j = 0; j < n; j++) {
-          var yy = -b[3] / 2 + 2.6 + j * 2.4, len = (b[2] - 4) * (j === n - 1 ? 0.55 : 1);
-          line(d, -b[2] / 2 + 2, yy, -b[2] / 2 + 2 + len, yy);
+  function stepTo(S, i, tx, ty, vmax, dt) {
+    var dx = tx - S.x[i], dy = ty - S.y[i], d = Math.sqrt(dx * dx + dy * dy);
+    var step = vmax * (0.35 + Math.min(1, d / 2.5) * 0.65) * dt;
+    if (d < 0.06 || d <= step) { S.x[i] = tx; S.y[i] = ty; return true; }
+    S.x[i] += dx / d * step; S.y[i] += dy / d * step;
+    return false;
+  }
+  function easeTo(S, i, tx, ty, k) {
+    var dx = tx - S.x[i], dy = ty - S.y[i];
+    S.x[i] += dx * k; S.y[i] += dy * k;
+    return Math.abs(dx) + Math.abs(dy) < 0.07;
+  }
+  function headY(S) {
+    var v = (S.series[CH_N - 1] - S.series[0]) / CH_SPAN;
+    return CH_YB - (v < 0 ? 0 : v > 1 ? 1 : v) * (CH_YB - CH_YT);
+  }
+  function chartY(S, k) {
+    var v = (S.series[k] - S.series[0]) / CH_SPAN;
+    return CH_YB - (v < 0 ? 0 : v > 1 ? 1 : v) * (CH_YB - CH_YT);
+  }
+  function freeCell(S) {
+    for (var c = 0; c < NCELL; c++) if (S.cellOcc[c] < 0) return c;
+    return -1;
+  }
+  function freeSlot(S) {
+    for (var k = 0; k < NSLOT; k++) if (S.slotOcc[k] < 0) return k;
+    return -1;
+  }
+  function complete(S, i) {
+    var removed = (S.auto[i] ? 2 : 0) + (S.aiu[i] ? 1 : 0);
+    S.processed++; S.cum++;
+    S.totW = S.totW * 0.96 + 3; S.remW = S.remW * 0.96 + removed;
+    if (S.bad[i] && !S.flag[i]) S.missed++;
+    S.headPulse = 1;
+    S.st[i] = 0; S.freeStk[S.freeTop++] = i;
+  }
+  function removedPct(S) { return S.totW > 0 ? Math.round(100 * S.remW / S.totW) : 0; }
+
+  /* o = { automation: bool, ai: bool, reduce: bool }; advances the whole system by dt seconds. */
+  function simStep(S, dt, o) {
+    var sp = o.reduce ? 0.6 : 1, auto = !!o.automation, ai = !!o.ai, wf = o.reduce ? 0.35 : 1;
+    var i, c, k, st, nOps = 0, nCell = 0, nBack = 0, nPipe = 0, tx, ty, kk, best, bi;
+    S.time += dt;
+    if (S.nOps < 22) {
+      S.spawnAcc += PICK_RATE.spawn * sp * dt;
+      while (S.spawnAcc >= 1) { S.spawnAcc -= 1; spawn(S); }
+    } else if (S.spawnAcc > 1) S.spawnAcc = 1;
+
+    for (i = 0; i < POOL; i++) {
+      st = S.st[i];
+      if (!st) continue;
+      S.age[i] += dt;
+      if (st === OPS) {
+        nOps++;
+        S.wx[i] += (rnd(S) - 0.5) * 60 * dt * wf - S.wx[i] * 2 * dt;
+        S.wy[i] += (rnd(S) - 0.5) * 60 * dt * wf - S.wy[i] * 2 * dt;
+        S.x[i] += S.wx[i] * dt; S.y[i] += S.wy[i] * dt;
+        if (S.x[i] < 3) { S.x[i] = 3; S.wx[i] = -S.wx[i]; } else if (S.x[i] > 45) { S.x[i] = 45; S.wx[i] = -S.wx[i]; }
+        if (S.y[i] < 3.2) { S.y[i] = 3.2; S.wy[i] = -S.wy[i]; } else if (S.y[i] > 8.4) { S.y[i] = 8.4; S.wy[i] = -S.wy[i]; }
+        S.t[i] -= dt;
+        if (S.t[i] <= 0) {
+          c = freeCell(S);
+          if (c >= 0) { S.cellOcc[c] = i; S.cellOf[i] = c; S.st[i] = TOCELL; }
+          else {
+            k = freeSlot(S);
+            if (k >= 0) { S.slotOcc[k] = i; S.slotOf[i] = k; S.st[i] = TOBACK; } else S.t[i] = 0.4;
+          }
         }
-        [t, d].forEach(function (g) { g.restore(); });
-      });
-    }, stray);
-  }
-
-  function buildData() {
-    var x0 = 4.5, y0 = 10.5, w = 39, h = 39, nc = 4, nr = 6, i;
-    var xs = [], ys = [];
-    for (i = 0; i <= nc; i++) xs.push(snapHalf(x0 + i * w / nc));
-    for (i = 0; i <= nr; i++) ys.push(snapHalf(y0 + i * h / nr));
-    var hot = [[1, 2], [2, 4], [3, 1]], extra = [];
-    hot.forEach(function (c) {
-      var box = { x: xs[c[0]] + 1, y: ys[c[1]] + 1, w: xs[c[0] + 1] - xs[c[0]] - 1.5, h: ys[c[1] + 1] - ys[c[1]] - 1.5 };
-      gridPoints(Math.max(2, Math.round(box.w / 2)), Math.max(1, Math.round(box.h / 2)), box).forEach(function (p) {
-        extra.push({ x: p.x, y: p.y, f: F_AMBER });
-      });
-    });
-    return sampleShapes(function (G) {
-      var t = G[F_TEXT], d = G[F_DIM], k;
-      t.lineWidth = 1.2; d.lineWidth = 1.1;
-      t.strokeRect(xs[0], ys[0], xs[nc] - xs[0], ys[nr] - ys[0]);
-      line(t, xs[0], ys[1], xs[nc], ys[1]);
-      for (k = 1; k < nc; k++) line(d, xs[k], ys[0], xs[k], ys[nr]);
-      for (k = 2; k < nr; k++) line(d, xs[0], ys[k], xs[nc], ys[k]);
-    }, extra);
-  }
-
-  /* Automation: rails + three nodes are static; packets (groups of dots) travel the triangle loop. */
-  var LOOP = [[24, 12], [41, 46], [7, 46]], NODE_R = 5;
-  function loopLength() {
-    var L = 0, i;
-    for (i = 0; i < 3; i++) {
-      var a = LOOP[i], b = LOOP[(i + 1) % 3];
-      L += Math.hypot(b[0] - a[0], b[1] - a[1]);
-    }
-    return L;
-  }
-  var LOOP_LEN = loopLength(), LUT_STEP = 0.5, LUT = null;
-  function buildLut() {
-    var n = Math.ceil(LOOP_LEN / LUT_STEP), xs = new Float32Array(n + 2), ys = new Float32Array(n + 2);
-    var k, seg, a, b, segLen, d, rem;
-    for (k = 0; k <= n + 1; k++) {
-      d = (k * LUT_STEP) % LOOP_LEN;
-      for (seg = 0; seg < 3; seg++) {
-        a = LOOP[seg]; b = LOOP[(seg + 1) % 3];
-        segLen = Math.hypot(b[0] - a[0], b[1] - a[1]);
-        if (d <= segLen || seg === 2) { rem = Math.min(d / segLen, 1); xs[k] = a[0] + (b[0] - a[0]) * rem; ys[k] = a[1] + (b[1] - a[1]) * rem; break; }
-        d -= segLen;
-      }
-    }
-    LUT = { xs: xs, ys: ys, n: n };
-  }
-  function lutAt(u, out) {
-    var f = (((u % LOOP_LEN) + LOOP_LEN) % LOOP_LEN) / LUT_STEP, k = Math.floor(f), t = f - k;
-    out.x = LUT.xs[k] + (LUT.xs[k + 1] - LUT.xs[k]) * t;
-    out.y = LUT.ys[k] + (LUT.ys[k + 1] - LUT.ys[k]) * t;
-  }
-  function buildAutomation() {
-    if (!LUT) buildLut();
-    var rails = sampleShapes(function (G) {
-      var d = G[F_DIM], t = G[F_TEXT];
-      d.lineWidth = 1.1; t.lineWidth = 1.2;
-      var i, a, b, dx, dy, len, nx, ny, off;
-      [-1.9, 1.9].forEach(function (o) {
-        off = o;
-        for (i = 0; i < 3; i++) {
-          a = LOOP[i]; b = LOOP[(i + 1) % 3];
-          dx = b[0] - a[0]; dy = b[1] - a[1]; len = Math.hypot(dx, dy);
-          nx = -dy / len * off; ny = dx / len * off;
-          d.setLineDash([1, 1]);
-          line(d, a[0] + nx, a[1] + ny, b[0] + nx, b[1] + ny);
+      } else if (st === TOCELL) {
+        nCell++;
+        c = S.cellOf[i];
+        if (easeTo(S, i, cellX(c), cellY(c), Math.min(1, dt * 7))) { S.x[i] = cellX(c); S.y[i] = cellY(c); S.st[i] = INCELL; S.t[i] = 0; }
+      } else if (st === INCELL) {
+        nCell++; S.t[i] += dt;
+      } else if (st === TOBACK) {
+        nBack++;
+        k = S.slotOf[i];
+        if (easeTo(S, i, slotX(k), slotY(k), Math.min(1, dt * 5))) { S.x[i] = slotX(k); S.y[i] = slotY(k); S.st[i] = INBACK; }
+      } else if (st === INBACK) {
+        nBack++;
+      } else if (st === MERGE) {
+        nPipe++;
+        if (stepTo(S, i, PL[0][0], PL[0][1], (S.auto[i] ? 34 : 7) * sp, dt)) { S.st[i] = PIPE; S.u[i] = 0; }
+      } else if (st === PIPE) {
+        nPipe++;
+        S.u[i] += (auto ? 17 : 3.2) * sp * dt;
+        if (S.u[i] >= PLEN) {
+          S.x[i] = PL[3][0]; S.y[i] = PL[3][1];
+          S.st[i] = TOAI;
+          if (ai) { S.aiu[i] = 1; S.leg[i] = 0; S.r1[i] = Math.floor(rnd(S) * 3); S.r2[i] = Math.floor(rnd(S) * 4); S.r3[i] = Math.floor(rnd(S) * 2); }
+          else { S.aiu[i] = 0; S.leg[i] = 9; }
+        } else { pathPos(S.u[i]); S.x[i] = PX; S.y[i] = PY; }
+      } else if (st === TOAI) {
+        nPipe++;
+        k = S.leg[i];
+        if (k === 0) { tx = NODE_X[S.r1[i]]; ty = NODE_Y[S.r1[i]]; }
+        else if (k === 1) { tx = NODE_X[3 + S.r2[i]]; ty = NODE_Y[3 + S.r2[i]]; }
+        else if (k === 2) { tx = NODE_X[7 + S.r3[i]]; ty = NODE_Y[7 + S.r3[i]]; }
+        else { tx = 4.5; ty = 45.4; }
+        if (stepTo(S, i, tx, ty, 15 * sp, dt)) {
+          if (k === 0) { S.lit[S.r1[i] * 4 + S.r2[i]] = 1; S.leg[i] = 1; }
+          else if (k === 1) {
+            S.lit[12 + S.r2[i] * 2 + S.r3[i]] = 1; S.leg[i] = 2;
+            if (S.bad[i] && !S.flag[i]) { S.flag[i] = 1; S.caught++; }
+          } else S.st[i] = TOCHART;
         }
-      });
-      // knock the rails out inside nodes, draw nodes
-      LOOP.forEach(function (n) {
-        G[F_DIM].save(); G[F_DIM].globalCompositeOperation = 'destination-out';
-        disc(G[F_DIM], n[0], n[1], NODE_R + 1.6); G[F_DIM].restore();
-        t.setLineDash([]); t.lineWidth = 1.2;
-        ring(t, n[0], n[1], NODE_R); disc(t, n[0], n[1], 2.1);
-      });
-    });
-    // packets: groups of 4 dots; the lead dot of every third group is amber
-    var per = 9.2, groups = Math.round(LOOP_LEN / per), g, k, pts = rails, pos = { x: 0, y: 0 };
-    var packets = [];
-    for (g = 0; g < groups; g++) for (k = 0; k < 4; k++) {
-      var u = g * (LOOP_LEN / groups) + k * 1.0;
-      lutAt(u, pos);
-      packets.push({ x: pos.x, y: pos.y, f: (k === 3 && g % 3 === 0) ? F_AMBER : F_TEXT, u: u });
-    }
-    return pts.concat(packets);
-  }
-
-  function buildAI() {
-    var layers = [[8, [20, 30, 40]], [24, [15, 25, 35, 45]], [40, [25, 35]]];
-    var guides = [], pts;
-    var li, a, b, ai, bi;
-    for (li = 0; li < 2; li++) {
-      for (ai = 0; ai < layers[li][1].length; ai++) for (bi = 0; bi < layers[li + 1][1].length; bi++) {
-        guides.push(layers[li][0], layers[li][1][ai], layers[li + 1][0], layers[li + 1][1][bi]);
+      } else if (st === TOCHART) {
+        nPipe++;
+        if (stepTo(S, i, CH_X1, headY(S), 18 * sp, dt)) { complete(S, i); nPipe--; }
       }
     }
-    pts = sampleShapes(function (G) {
-      layers.forEach(function (L, idx) {
-        var g = idx === 2 ? G[F_AMBER] : G[F_TEXT];
-        L[1].forEach(function (y) { disc(g, L[0], y, 3); });
-      });
-    });
-    return { pts: pts, guides: guides };
-  }
 
-  function buildBetter() {
-    var data = [[8, 45], [12, 42], [16, 43], [20, 37], [24, 35], [28, 36], [32, 29], [35, 26], [38, 27], [42, 17]];
-    return sampleShapes(function (G) {
-      var t = G[F_TEXT], d = G[F_DIM], a = G[F_AMBER], i;
-      d.lineWidth = 1.1; t.lineWidth = 1.5; a.lineWidth = 1.2;
-      line(d, 7.5, 9, 7.5, 50.5); line(d, 7.5, 50.5, 44, 50.5);
-      d.setLineDash([1, 2]);
-      [18.5, 28.5, 38.5].forEach(function (y) { line(d, 8, y, 43, y); });
-      t.beginPath(); t.moveTo(data[0][0], data[0][1]);
-      for (i = 1; i < data.length; i++) t.lineTo(data[i][0], data[i][1]);
-      t.stroke();
-      disc(a, 42, 17, 2.4);
-    });
-  }
-
-  function buildMap(img, K) {
-    var s = (ROWS * 0.94) / IMG_H, dw = CROP_W * s, dh = IMG_H * s;
-    var ox = COLS / 2 - dw / 2, oy = ROWS * 0.03;
-    var W = COLS * SS, H = ROWS * SS;
-    var c = document.createElement('canvas'); c.width = W; c.height = H;
-    var g = c.getContext('2d', { willReadFrequently: true });
-    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
-    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-    g.drawImage(img, CROP_X, 0, CROP_W, IMG_H, ox * SS, oy * SS, dw * SS, dh * SS);
-    var d = g.getImageData(0, 0, W, H).data, pts = [], cx, cy, x, y, sum;
-    for (cy = 0; cy < ROWS; cy++) for (cx = 0; cx < COLS; cx++) {
-      sum = 0;
-      for (y = 0; y < SS; y++) for (x = 0; x < SS; x++) sum += d[(((cy * SS + y) * W) + cx * SS + x) * 4];
-      if (sum / (SS * SS * 255) >= 0.45) pts.push({ x: cx + 0.5, y: cy + 0.5, f: F_TEXT });
-    }
-    K.SITES.forEach(function (site) {
-      var p = K.project(site.lat, site.lon);
-      var gx = COLS / 2 + (p.x - CROP_X - CROP_W / 2) * s, gy = oy + p.y * s;
-      var best = -1, bd = 1e9, i, dd;
-      for (i = 0; i < pts.length; i++) {
-        if (pts[i].f === F_AMBER) continue;
-        dd = (pts[i].x - gx) * (pts[i].x - gx) + (pts[i].y - gy) * (pts[i].y - gy);
-        if (dd < bd) { bd = dd; best = i; }
+    // drain the grid row by row
+    S.drainAcc += (auto ? PICK_RATE.drainAuto + (S.nBack > 0 ? 4 : 0) : PICK_RATE.drainManual) * sp * dt;
+    if (S.drainAcc > 2) S.drainAcc = 2;
+    while (S.drainAcc >= 1) {
+      bi = -1;
+      for (c = 0; c < NCELL; c++) {
+        k = S.cellOcc[c];
+        if (k >= 0 && S.st[k] === INCELL && S.t[k] > 1.3) { bi = c; break; }
       }
-      if (best >= 0 && bd <= 6) pts[best].f = F_AMBER;
-      else pts.push({ x: snapHalf(gx), y: snapHalf(gy), f: F_AMBER });
-    });
-    return pts;
-  }
-
-  /* ---------- assign a point set to N dots (stable, ordered), as typed arrays ---------- */
-  function assign(points, N, withU) {
-    var pts = points.slice().sort(function (a, b) { return (a.y - b.y) || (a.x - b.x); });
-    var m = pts.length, st = {
-      x: new Float32Array(N), y: new Float32Array(N), r: new Float32Array(N), f: new Uint8Array(N),
-      u: withU ? new Float32Array(N).fill(-1) : null, count: m
-    };
-    var i, idx, last = -1, p;
-    for (i = 0; i < N; i++) {
-      if (!m) { st.x[i] = COLS / 2; st.y[i] = ROWS / 2; continue; }
-      idx = Math.floor(i * m / N);
-      p = pts[idx];
-      st.x[i] = p.x; st.y[i] = p.y; st.f[i] = p.f;
-      if (idx !== last) { st.r[i] = 1; last = idx; if (withU && p.u !== undefined) st.u[i] = p.u; }
+      if (bi < 0) { S.drainAcc = 1; break; }
+      k = S.cellOcc[bi]; S.cellOcc[bi] = -1; S.st[k] = MERGE; S.auto[k] = auto ? 1 : 0;
+      S.drainAcc -= 1;
     }
-    return st;
+    // promote the oldest backlog item into any free cell
+    for (;;) {
+      c = freeCell(S);
+      if (c < 0) break;
+      best = 2147483647; bi = -1;
+      for (k = 0; k < NSLOT; k++) {
+        kk = S.slotOcc[k];
+        if (kk >= 0 && S.st[kk] === INBACK && S.seqOf[kk] < best) { best = S.seqOf[kk]; bi = k; }
+      }
+      if (bi < 0) break;
+      kk = S.slotOcc[bi]; S.slotOcc[bi] = -1; S.cellOcc[c] = kk; S.cellOf[kk] = c; S.st[kk] = TOCELL;
+    }
+
+    S.belt += (auto ? 17 : 3.2) * sp * dt;
+    S.sampleT += dt;
+    while (S.sampleT >= SAMPLE_DT) { S.sampleT -= SAMPLE_DT; S.series.copyWithin(0, 1); S.series[CH_N - 1] = S.cum; }
+    for (i = 0; i < 20; i++) { S.lit[i] -= dt * 1.6; if (S.lit[i] < 0) S.lit[i] = 0; }
+    S.headPulse = Math.max(0, S.headPulse - dt * 2.5);
+    S.nOps = nOps; S.nCell = nCell; S.nBack = nBack; S.nPipe = nPipe;
   }
 
   /* ---------- mount ---------- */
+  var PAUSE_KEY = 'kvc-hero-paused', PUSH_PX = 48;
+  var ICON_PAUSE = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>';
+  var ICON_PLAY = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
+
   function mount(el, ctx) {
-    var K = ctx.K, reduce = !!ctx.reduce;
-    var NS = STAGES.length;
-    var destroyed = false, colors = null, layout = null, bgCanvas = null;
+    var reduce = !!ctx.reduce;
+    var destroyed = false, colors = null, layout = null, statCanvas = null;
+    var S = createSim(20260714);
+    var opts = { automation: true, ai: true, reduce: reduce };
+    var paused = false, onScreen = true, raf = 0, last = 0, clockR = 0, fine = false;
+    var hoverBand = -1, focusBand = -1, touchTimer = 0, noteText = '';
+    var ox = new Float32Array(POOL), oy = new Float32Array(POOL), vx = new Float32Array(POOL), vy = new Float32Array(POOL);
+    var ptrX = -1e3, ptrY = -1e3, ptrOn = false, disturbed = false, ax_ = 0, ay_ = 0;
+    try { paused = localStorage.getItem(PAUSE_KEY) === '1'; } catch (e) { paused = false; }
+    try { fine = !!(window.matchMedia && window.matchMedia('(pointer: fine)').matches); } catch (e2) { fine = false; }
 
     // DOM
     var stageBox = document.createElement('div'); stageBox.className = 'hf-stage';
     var canvas = document.createElement('canvas');
-    canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', ARIA);
-    stageBox.appendChild(canvas);
+    canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', ARIA); canvas.tabIndex = 0;
     var pauseBtn = document.createElement('button');
     pauseBtn.type = 'button'; pauseBtn.className = 'hf-pause';
-    stageBox.appendChild(pauseBtn);
-    el.appendChild(stageBox);
+    stageBox.appendChild(canvas); stageBox.appendChild(pauseBtn);
+    var note = document.createElement('p'); note.className = 'hf-note'; note.setAttribute('aria-hidden', 'true');
+    var live = document.createElement('div'); live.className = 'hf-sr'; live.setAttribute('aria-live', 'polite'); live.setAttribute('role', 'status');
+    el.appendChild(stageBox); el.appendChild(note); el.appendChild(live);
 
-    // targets
-    var stages = [], N = 0, built = false;
-    var fx, fy, fr, ff, cx_, cy_, cr, cf, delay, ph1, ph2;     // from-snapshot + current render state
-    var gw = new Float32Array(NS), gwFrom = new Float32Array(NS);
-    var jFrom = 0, jCur = 0;
-    var cur = IDX_BETTER, tgt = -1, shown = IDX_BETTER, morphT = 0, holdT = 0, clock = 0;
-    var onScreen = true, raf = 0, last = 0, maskImg = null, maskFailed = false;
-    var pos = { x: 0, y: 0 };
-    var morphD = reduce ? 2.4 : MORPH, holdD = reduce ? 3.5 : HOLD, easeF = reduce ? soft : ease;
-    var pktSpeed = 5, paused = false, ox, oy, vx, vy, ptrX = -1e3, ptrY = -1e3, ptrOn = false, fine = false, disturbed = false;
-    var ax_ = 0, ay_ = 0;
-    try { paused = localStorage.getItem(PAUSE_KEY) === '1'; } catch (e) { paused = false; }
-    try { fine = !!(window.matchMedia && window.matchMedia('(pointer: fine)').matches); } catch (e2) { fine = false; }
-
-    function build() {
-      var raw = [], ai = buildAI(), i;
-      raw[0] = { pts: buildOperations(), jit: reduce ? 0 : 0.28 };
-      raw[1] = { pts: buildData(), jit: 0 };
-      raw[2] = { pts: buildAutomation(), jit: 0, anim: true };
-      raw[3] = { pts: ai.pts, jit: 0, guides: ai.guides };
-      raw[4] = { pts: buildBetter(), jit: 0 };
-      raw[5] = { pts: [], jit: 0, empty: true };
-      var max = 0;
-      raw.forEach(function (s) { max = Math.max(max, s.pts.length); });
-      N = Math.max(720, Math.min(1100, max));
-      for (i = 0; i < NS; i++) {
-        var s = assign(raw[i].pts, N, !!raw[i].anim);
-        s.jit = raw[i].jit; s.anim = !!raw[i].anim; s.guides = raw[i].guides || null; s.ready = !raw[i].empty;
-        stages.push(s);
-      }
-      fx = new Float32Array(N); fy = new Float32Array(N); fr = new Float32Array(N); ff = new Uint8Array(N);
-      cx_ = new Float32Array(N); cy_ = new Float32Array(N); cr = new Float32Array(N); cf = new Uint8Array(N);
-      ox = new Float32Array(N); oy = new Float32Array(N); vx = new Float32Array(N); vy = new Float32Array(N);
-      delay = new Float32Array(N); ph1 = new Float32Array(N); ph2 = new Float32Array(N);
-      var r = rng(11);
-      for (i = 0; i < N; i++) { delay[i] = (i / N) * 0.45; ph1[i] = r() * 6.283; ph2[i] = r() * 6.283; }
-      built = true;
+    /* ---- notes and announcements ---- */
+    function noteFor(b) {
+      if (b < 0) return IDLE_NOTE;
+      if (b === 2 && !opts.automation) return NOTES_OFF[2];
+      if (b === 3 && !opts.ai) return NOTES_OFF[3];
+      return NOTES[b];
     }
-    function installMap(img) {
-      if (!built) return;
-      var s = assign(buildMap(img, K), N, false);
-      s.jit = 0; s.anim = false; s.guides = null; s.ready = true;
-      stages[IDX_MAP] = s;
+    function refreshNote() {
+      var t = noteFor(hoverBand >= 0 ? hoverBand : focusBand);
+      if (t !== noteText) { noteText = t; note.textContent = t; }
+    }
+    function announce(t) { live.textContent = ''; live.textContent = t; }
+    function toggle(b) {
+      if (b === 2) {
+        opts.automation = !opts.automation;
+        announce(opts.automation ? 'Automation on: the backlog clears' : 'Automation off: items queue up');
+      } else if (b === 3) {
+        opts.ai = !opts.ai;
+        announce(opts.ai ? 'AI on: anomalies are flagged' : 'AI off: anomalies pass through unflagged');
+      } else return;
+      refreshNote();
+      if (paused) draw();
     }
 
-    function snapshot() {
-      fx.set(cx_); fy.set(cy_); fr.set(cr); ff.set(cf);
-      gwFrom.set(gw); jFrom = jCur;
-    }
-    function go(i, user) {
-      if (!built || !stages[i].ready || (i === shown && tgt < 0 && cur === i)) return;
-      if (i === shown && tgt === i) return;
-      shown = i;
-      snapshot();
-      tgt = i; morphT = 0; holdT = 0;
-      sync();
-    }
-    function snapTo(i) {
-      var S = stages[i], k;
-      cur = i; tgt = -1;
-      for (k = 0; k < NS; k++) gw[k] = k === i ? 1 : 0;
-      jCur = S.jit;
-      compute(0);
-      draw();
-    }
-    function nextReady(from) {
-      var i = from;
-      for (var n = 0; n < NS; n++) { i = (i + 1) % NS; if (stages[i].ready) return i; }
-      return from;
-    }
-
-    function stepAnim(S) {
-      if (!S.anim) return;
-      var i, u = S.u;
-      for (i = 0; i < N; i++) {
-        if (u[i] < 0) continue;
-        lutAt(u[i] + clock * pktSpeed, pos);
-        S.x[i] = pos.x; S.y[i] = pos.y;
-      }
-    }
-
-    /* fill cur* arrays for the current moment */
-    function compute(time) {
-      var S = stages[tgt >= 0 ? tgt : cur], i, te, m = 0, mm;
-      if (tgt >= 0) {
-        m = Math.min(1, morphT / morphD);
-        mm = easeF(m);
-        for (i = 0; i < NS; i++) gw[i] = lerp(gwFrom[i], i === tgt ? 1 : 0, mm);
-        jCur = lerp(jFrom, S.jit, mm);
-      }
-      stepAnim(S);
-      var sx = S.x, sy = S.y, sr = S.r, sf = S.f;
-      var jit = jCur, ja = 0;
-      for (i = 0; i < N; i++) {
-        if (tgt >= 0) {
-          te = (m - delay[i]) / 0.55; te = te <= 0 ? 0 : te >= 1 ? 1 : easeF(te);
-          cx_[i] = fx[i] + (sx[i] - fx[i]) * te;
-          cy_[i] = fy[i] + (sy[i] - fy[i]) * te;
-          cr[i] = fr[i] + (sr[i] - fr[i]) * te;
-          cf[i] = te < 0.5 ? ff[i] : sf[i];
-        } else {
-          cx_[i] = sx[i]; cy_[i] = sy[i]; cr[i] = sr[i]; cf[i] = sf[i];
-        }
-        if (jit > 0.001) {
-          cx_[i] += Math.sin(time * 1.9 + ph1[i]) * jit;
-          cy_[i] += Math.cos(time * 1.6 + ph2[i]) * jit;
-        }
-      }
-    }
-
-    /* ---------- drawing ---------- */
+    /* ---- drawing ---- */
     function readColors() {
       var cs = getComputedStyle(document.documentElement);
       function v(n, f) { return (cs.getPropertyValue(n) || '').trim() || f; }
-      colors = { text: v('--text', '#F4F4F5'), faint: v('--faint', '#71717A'), amber: v('--amber', '#E3B341') };
+      colors = { text: v('--text', '#F4F4F5'), muted: v('--muted', '#A1A1AA'), faint: v('--faint', '#71717A'), amber: v('--amber', '#E3B341'), mono: v('--mono', 'ui-monospace, monospace') };
     }
     function measure() {
       var w = el.clientWidth || 300;
       var mh = parseFloat(getComputedStyle(el).getPropertyValue('--heroflow-max-h'));
       if (mh > 0 && w * ASPECT > mh) w = mh / ASPECT;
-      var cell = w / COLS;
-      return { w: w, h: cell * ROWS, cell: cell, dpr: Math.min(window.devicePixelRatio || 1, 3) };
+      var cell = w / W;
+      return { w: w, h: cell * H, cell: cell, dpr: Math.min(window.devicePixelRatio || 1, 3) };
     }
-    function buildBg() {
-      bgCanvas = document.createElement('canvas');
-      bgCanvas.width = canvas.width; bgCanvas.height = canvas.height;
-      var g = bgCanvas.getContext('2d'), s = layout.cell * layout.dpr, x, y, r = Math.max(0.6, s * 0.09);
-      g.fillStyle = colors.faint; g.globalAlpha = 0.3;
+    function buildStatic() {
+      var c = document.createElement('canvas');
+      c.width = canvas.width; c.height = canvas.height;
+      var g = c.getContext('2d'), s = layout.cell * layout.dpr, dpr = layout.dpr, x, y, k, a, b, r;
+      statCanvas = c;
+      // background dot grid
+      g.fillStyle = colors.faint; g.globalAlpha = 0.28;
+      r = Math.max(0.6, s * 0.09);
       g.beginPath();
-      for (y = 0; y < ROWS; y++) for (x = 0; x < COLS; x++) {
-        g.moveTo((x + 0.5) * s + r, (y + 0.5) * s); g.arc((x + 0.5) * s, (y + 0.5) * s, r, 0, 6.2832);
-      }
+      for (y = 0; y < H; y++) for (x = 0; x < W; x++) { g.moveTo((x + 0.5) * s + r, (y + 0.5) * s); g.arc((x + 0.5) * s, (y + 0.5) * s, r, 0, 6.2832); }
       g.fill();
+      g.strokeStyle = colors.faint; g.lineWidth = Math.max(1, dpr); g.lineJoin = 'round'; g.lineCap = 'round';
+      // band separators
+      g.globalAlpha = 0.4; g.setLineDash([2 * dpr, 4 * dpr]);
+      for (k = 1; k < 5; k++) { g.beginPath(); g.moveTo(0, BANDS[k] * s); g.lineTo(c.width, BANDS[k] * s); g.stroke(); }
+      g.setLineDash([]);
+      // data table cells
+      g.globalAlpha = 0.55;
+      for (k = 0; k < NCELL; k++) {
+        a = (cellX(k) - 1.9) * s; b = (cellY(k) - 1.0) * s;
+        g.beginPath();
+        if (g.roundRect) g.roundRect(a, b, 3.8 * s, 2.0 * s, 0.5 * s); else g.rect(a, b, 3.8 * s, 2.0 * s);
+        g.stroke();
+      }
+      // conveyor belt + nodes
+      g.globalAlpha = 0.1; g.strokeStyle = colors.text; g.lineWidth = 2.2 * s;
+      g.beginPath(); g.moveTo(PL[0][0] * s, PL[0][1] * s);
+      for (k = 1; k < 4; k++) g.lineTo(PL[k][0] * s, PL[k][1] * s);
+      g.stroke();
+      g.strokeStyle = colors.faint; g.lineWidth = Math.max(1, dpr); g.globalAlpha = 0.85;
+      [[15, 28.4], [42, 30.5], [15, 32.6]].forEach(function (n) { g.beginPath(); g.arc(n[0] * s, n[1] * s, 1.3 * s, 0, 6.2832); g.stroke(); });
+      // AI links and nodes
+      g.globalAlpha = 0.22;
+      g.beginPath();
+      for (a = 0; a < 3; a++) for (b = 0; b < 4; b++) { g.moveTo(NODE_X[a] * s, NODE_Y[a] * s); g.lineTo(NODE_X[3 + b] * s, NODE_Y[3 + b] * s); }
+      for (a = 0; a < 4; a++) for (b = 0; b < 2; b++) { g.moveTo(NODE_X[3 + a] * s, NODE_Y[3 + a] * s); g.lineTo(NODE_X[7 + b] * s, NODE_Y[7 + b] * s); }
+      g.stroke();
+      g.globalAlpha = 0.85;
+      for (k = 0; k < 9; k++) { g.beginPath(); g.arc(NODE_X[k] * s, NODE_Y[k] * s, 1.15 * s, 0, 6.2832); g.stroke(); }
+      // chart axes and gridlines
+      g.globalAlpha = 0.55;
+      g.beginPath(); g.moveTo((CH_X0 - 0.5) * s, (CH_YT - 0.5) * s); g.lineTo((CH_X0 - 0.5) * s, (CH_YB + 0.6) * s); g.lineTo((CH_X1 + 1.5) * s, (CH_YB + 0.6) * s); g.stroke();
+      g.globalAlpha = 0.3; g.setLineDash([1 * dpr, 4 * dpr]);
+      g.beginPath(); g.moveTo(CH_X0 * s, (CH_YT + (CH_YB - CH_YT) * 0.5) * s); g.lineTo(CH_X1 * s, (CH_YT + (CH_YB - CH_YT) * 0.5) * s); g.stroke();
+      g.setLineDash([]);
     }
     function resize() {
-      if (destroyed || !built) return;
+      if (destroyed) return;
       readColors();
       layout = measure();
-      pktSpeed = reduce ? Math.min(5, 36 / layout.cell) : 5;
-      canvas.width = Math.round(layout.w * layout.dpr);
-      canvas.height = Math.round(layout.h * layout.dpr);
+      canvas.width = Math.round(layout.w * layout.dpr); canvas.height = Math.round(layout.h * layout.dpr);
       canvas.style.width = layout.w + 'px'; canvas.style.height = layout.h + 'px';
-      buildBg();
+      buildStatic();
       draw();
     }
-    function recolor() { if (destroyed || !built) return; readColors(); buildBg(); draw(); }
+    function recolor() { if (destroyed || !layout) return; readColors(); buildStatic(); draw(); }
 
     function draw() {
       if (!layout || !colors) return;
-      var g = canvas.getContext('2d'), s = layout.cell * layout.dpr, i, r0 = layout.cell * 0.34 * layout.dpr;
+      var g = canvas.getContext('2d'), s = layout.cell * layout.dpr, dpr = layout.dpr, i, k, r0 = layout.cell * 0.4 * dpr;
+      var hb = hoverBand >= 0 ? hoverBand : focusBand, TAU = 6.2832, qx, qy, rr, b, pass, f;
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.clearRect(0, 0, canvas.width, canvas.height);
-      g.drawImage(bgCanvas, 0, 0);
-      // guide lines (AI connections), faded by stage weight
-      var gi, G = stages[IDX_AI].guides, w = gw[IDX_AI];
-      if (w > 0.01) {
-        g.strokeStyle = colors.faint; g.lineWidth = Math.max(1, layout.dpr * 0.8); g.globalAlpha = 0.34 * w;
-        g.beginPath();
-        for (gi = 0; gi < G.length; gi += 4) { g.moveTo(G[gi] * s, G[gi + 1] * s); g.lineTo(G[gi + 2] * s, G[gi + 3] * s); }
-        g.stroke();
+      g.drawImage(statCanvas, 0, 0);
+      if (hoverBand >= 0) {
+        g.globalAlpha = 0.05; g.fillStyle = colors.text;
+        g.fillRect(0, BANDS[hoverBand] * s, canvas.width, (BANDS[hoverBand + 1] - BANDS[hoverBand]) * s);
       }
-      // pulse position for the AI network (left to right, sweeping the whole width)
-      var pulse = -99, pw = 0;
-      if (w > 0.01) { pulse = 4 + ((clock * (reduce ? 0.3 : 0.55)) % 1.35) * 36; pw = w; }
-      if (w > 0.01 && pulse > -99) {
-        // light up connections near the pulse
-        g.strokeStyle = colors.text; g.lineWidth = Math.max(1, layout.dpr * 1.1);
-        for (gi = 0; gi < G.length; gi += 4) {
-          var mx = (G[gi] + G[gi + 2]) / 2, d = Math.abs(mx - pulse);
-          if (d > 8) continue;
-          g.globalAlpha = 0.45 * pw * (1 - d / 8);
-          g.beginPath(); g.moveTo(G[gi] * s, G[gi + 1] * s); g.lineTo(G[gi + 2] * s, G[gi + 3] * s); g.stroke();
+      if (focusBand >= 0) {
+        g.globalAlpha = 0.85; g.strokeStyle = colors.text; g.lineWidth = 1.5 * dpr;
+        g.strokeRect(2 * dpr, BANDS[focusBand] * s + 2 * dpr, canvas.width - 4 * dpr, (BANDS[focusBand + 1] - BANDS[focusBand]) * s - 4 * dpr);
+      }
+      // lit AI links
+      g.strokeStyle = colors.text; g.lineWidth = Math.max(1, dpr * 1.2);
+      for (k = 0; k < 20; k++) {
+        if (S.lit[k] < 0.03) continue;
+        var a0, b0;
+        if (k < 12) { a0 = (k / 4) | 0; b0 = 3 + (k % 4); } else { a0 = 3 + (((k - 12) / 2) | 0); b0 = 7 + ((k - 12) % 2); }
+        g.globalAlpha = 0.75 * S.lit[k];
+        g.beginPath(); g.moveTo(NODE_X[a0] * s, NODE_Y[a0] * s); g.lineTo(NODE_X[b0] * s, NODE_Y[b0] * s); g.stroke();
+      }
+      // moving belt marks
+      g.fillStyle = colors.faint; g.globalAlpha = 0.55; g.beginPath();
+      for (k = 0; k < 30; k++) {
+        pathPos((k * PLEN / 30 + S.belt) % PLEN);
+        g.moveTo(PX * s + r0 * 0.4, PY * s); g.arc(PX * s, PY * s, r0 * 0.4, 0, TAU);
+      }
+      g.fill();
+      // chart line and dots
+      var cx0, cy0, cx1, cy1;
+      g.strokeStyle = colors.faint; g.lineWidth = Math.max(1, dpr); g.globalAlpha = 0.5; g.beginPath();
+      for (k = 0; k < CH_N; k++) {
+        cx1 = (CH_X0 + k * (CH_X1 - CH_X0) / (CH_N - 1)) * s; cy1 = chartY(S, k) * s;
+        if (k) g.lineTo(cx1, cy1); else g.moveTo(cx1, cy1);
+      }
+      g.stroke();
+      g.fillStyle = colors.text; g.globalAlpha = hb === 4 ? 1 : 0.85; g.beginPath();
+      for (k = 0; k < CH_N - 1; k++) {
+        cx1 = (CH_X0 + k * (CH_X1 - CH_X0) / (CH_N - 1)) * s; cy1 = chartY(S, k) * s;
+        g.moveTo(cx1 + r0 * 0.7, cy1); g.arc(cx1, cy1, r0 * 0.7, 0, TAU);
+      }
+      g.fill();
+      cx1 = CH_X1 * s; cy1 = chartY(S, CH_N - 1) * s;
+      g.fillStyle = colors.amber; g.globalAlpha = 1; g.beginPath(); g.arc(cx1, cy1, r0 * (1.25 + 0.5 * S.headPulse), 0, TAU); g.fill();
+      if (S.headPulse > 0.02) {
+        g.strokeStyle = colors.amber; g.globalAlpha = 0.6 * S.headPulse; g.lineWidth = Math.max(1, dpr);
+        g.beginPath(); g.arc(cx1, cy1, r0 * (2 + 2 * (1 - S.headPulse)), 0, TAU); g.stroke();
+      }
+      // items: flavour (text, amber) x (in highlighted band, other)
+      var jx = 0, jy = 0, st, jamp;
+      for (f = 0; f < 2; f++) {
+        for (pass = 0; pass < 2; pass++) {
+          g.fillStyle = f ? colors.amber : colors.text;
+          g.globalAlpha = hb < 0 ? (pass ? 0 : 0.92) : (pass ? 1 : 0.78);
+          if (hb < 0 && pass) continue;
+          g.beginPath();
+          for (i = 0; i < POOL; i++) {
+            st = S.st[i];
+            if (!st || (S.flag[i] ? 1 : 0) !== f) continue;
+            b = bandOf(S.y[i]);
+            if ((hb >= 0 && b === hb ? 1 : 0) !== pass && hb >= 0) continue;
+            jx = 0; jy = 0;
+            if (!reduce) {
+              jamp = st === OPS ? 0.22 : (!opts.automation && (st === MERGE || st === PIPE) ? 0.2 : (st === INBACK ? 0.08 : 0));
+              if (jamp) { jx = Math.sin(clockR * 9 + i * 1.7) * jamp; jy = Math.cos(clockR * 8 + i * 2.3) * jamp; }
+            }
+            qx = (S.x[i] + ox[i] + jx) * s; qy = (S.y[i] + oy[i] + jy) * s;
+            rr = r0 * Math.min(1, S.age[i] * 3) * (hb >= 0 && b === hb ? 1.12 : 1);
+            g.moveTo(qx + rr, qy); g.arc(qx, qy, rr, 0, TAU);
+          }
+          g.fill();
         }
       }
-      // dots: three batches by flavour
-      var qx, qy, TAU = 6.2832, flavours = [F_DIM, F_TEXT, F_AMBER], fi, f, rr, px;
-      var fills = [colors.faint, colors.text, colors.amber], alphas = [0.55, 0.92, 1];
-      for (fi = 0; fi < 3; fi++) {
-        f = flavours[fi];
-        g.globalAlpha = alphas[fi]; g.fillStyle = f === F_DIM ? colors.faint : f === F_TEXT ? colors.text : colors.amber;
-        g.beginPath();
-        for (i = 0; i < N; i++) {
-          if (cf[i] !== f || cr[i] < 0.02) continue;
-          rr = r0 * cr[i] * (1 + 0.06 * Math.sin(clock * 1.3 + ph2[i]));
-          if (pw > 0) { px = Math.abs(cx_[i] - pulse); if (px < 5) rr *= 1 + 0.5 * pw * (1 - px / 5); }
-          qx = (cx_[i] + ox[i]) * s; qy = (cy_[i] + oy[i]) * s;
-          g.moveTo(qx + rr, qy); g.arc(qx, qy, rr, 0, TAU);
-        }
-        g.fill();
+      // labels and counters
+      g.globalAlpha = 1; g.textBaseline = 'alphabetic';
+      g.font = (12 * dpr) + 'px ' + colors.mono;
+      g.textAlign = 'left';
+      for (k = 0; k < 5; k++) {
+        g.fillStyle = k === hb ? colors.text : colors.muted;
+        var lab = STAGES[k];
+        if (k === 2 && !opts.automation) lab += ' · off';
+        if (k === 3 && !opts.ai) lab += ' · off';
+        g.fillText(lab, 8 * dpr, BANDS[k] * s + 16 * dpr);
       }
+      g.textAlign = 'right'; g.fillStyle = hb === 4 ? colors.text : colors.muted;
+      g.fillText(fmt(S.processed) + ' items processed', canvas.width - 8 * dpr, BANDS[4] * s + 16 * dpr);
+      g.fillText(removedPct(S) + '% manual steps removed', canvas.width - 8 * dpr, BANDS[4] * s + 30 * dpr);
       g.globalAlpha = 1;
     }
 
-    /* ---------- loop ---------- */
-    function autoOn() { return !paused && onScreen && !document.hidden; }
     function stepPointer(dt) {
-      var i, R = PUSH_PX / layout.cell, R2 = R * R, dx, dy, d2, d, f, k = 40, c = 11, any = false;
+      var i, R = PUSH_PX / layout.cell, R2 = R * R, dx, dy, d2, d, f, kk = 40, c = 11, any = false;
       if (dt > 0.033) dt = 0.033;
-      for (i = 0; i < N; i++) {
+      for (i = 0; i < POOL; i++) {
+        if (!S.st[i]) { ox[i] = 0; oy[i] = 0; vx[i] = 0; vy[i] = 0; continue; }
         ax_ = 0; ay_ = 0;
         if (ptrOn) {
-          dx = cx_[i] + ox[i] - ptrX; dy = cy_[i] + oy[i] - ptrY; d2 = dx * dx + dy * dy;
+          dx = S.x[i] + ox[i] - ptrX; dy = S.y[i] + oy[i] - ptrY; d2 = dx * dx + dy * dy;
           if (d2 < R2 && d2 > 1e-6) { d = Math.sqrt(d2); f = 90 * (1 - d / R) / d; ax_ = dx * f; ay_ = dy * f; }
         }
-        vx[i] += (ax_ - k * ox[i] - c * vx[i]) * dt;
-        vy[i] += (ay_ - k * oy[i] - c * vy[i]) * dt;
+        vx[i] += (ax_ - kk * ox[i] - c * vx[i]) * dt;
+        vy[i] += (ay_ - kk * oy[i] - c * vy[i]) * dt;
         ox[i] += vx[i] * dt; oy[i] += vy[i] * dt;
         if (ox[i] > 0.003 || ox[i] < -0.003 || oy[i] > 0.003 || oy[i] < -0.003 || vx[i] > 0.01 || vx[i] < -0.01 || vy[i] > 0.01 || vy[i] < -0.01) any = true;
         else { ox[i] = 0; oy[i] = 0; vx[i] = 0; vy[i] = 0; }
       }
       disturbed = any;
     }
-    function clearPointer() { var i; for (i = 0; i < N; i++) { ox[i] = 0; oy[i] = 0; vx[i] = 0; vy[i] = 0; } disturbed = false; }
+    function clearPointer() { var i; for (i = 0; i < POOL; i++) { ox[i] = 0; oy[i] = 0; vx[i] = 0; vy[i] = 0; } disturbed = false; }
+
+    /* ---- loop ---- */
     function frame(ts) {
       raf = 0;
       if (destroyed || !onScreen || document.hidden) { last = 0; return; }
-      var dt = last ? Math.min(0.1, (ts - last) / 1000) : 0;
+      var dt = last ? Math.min(0.05, (ts - last) / 1000) : 0;
       last = ts;
       if (paused) dt = 0;
-      clock += dt;
-      if (tgt >= 0) {
-        morphT += dt;
-        if (morphT >= morphD) {
-          cur = tgt; tgt = -1; holdT = 0;
-          var k; for (k = 0; k < NS; k++) gw[k] = k === cur ? 1 : 0;
-          jCur = stages[cur].jit;
-        }
-      } else if (autoOn()) {
-        holdT += dt;
-        if (holdT >= holdD) go(nextReady(cur), false);
-      }
-      compute(clock);
-      if (!paused && fine && (ptrOn || disturbed)) stepPointer(dt);
+      if (dt > 0) { simStep(S, dt, opts); clockR += dt; }
+      if (!paused && fine && (ptrOn || disturbed)) stepPointer(dt || 0.016);
       draw();
       if (paused) { last = 0; return; }
       raf = requestAnimationFrame(frame);
     }
     function sync() {
-      if (destroyed || raf || !built) return;
+      if (destroyed || raf || !layout) return;
       if (onScreen && !document.hidden) raf = requestAnimationFrame(frame);
     }
     function stopLoop() { if (raf) { cancelAnimationFrame(raf); raf = 0; } last = 0; }
 
-    // controls
+    /* ---- controls and events ---- */
     function renderPause() {
       pauseBtn.innerHTML = paused ? ICON_PLAY : ICON_PAUSE;
       pauseBtn.setAttribute('aria-label', paused ? 'Play animation' : 'Pause animation');
@@ -560,17 +504,57 @@
       paused = !paused;
       try { localStorage.setItem(PAUSE_KEY, paused ? '1' : '0'); } catch (e) { /* ignore */ }
       renderPause();
-      if (paused) { clearPointer(); compute(clock); draw(); } else { holdT = 0; last = 0; sync(); }
+      if (paused) { clearPointer(); draw(); } else { last = 0; sync(); }
     });
+    function yCells(e) { var rc = canvas.getBoundingClientRect(); return (e.clientY - rc.top) / layout.cell; }
+    function setHover(b) {
+      if (b === hoverBand) return;
+      hoverBand = b; refreshNote();
+      canvas.style.cursor = (b === 2 || b === 3) ? 'pointer' : '';
+      if (paused) draw();
+    }
     function onMove(e) {
-      if (!fine || paused || (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen')) return;
-      var rc = canvas.getBoundingClientRect();
-      ptrX = (e.clientX - rc.left) / layout.cell; ptrY = (e.clientY - rc.top) / layout.cell; ptrOn = true;
+      var rc = canvas.getBoundingClientRect(), y = (e.clientY - rc.top) / layout.cell;
+      var touch = e.pointerType === 'touch';
+      setHover(bandOf(y));
+      if (touch) { clearTimeout(touchTimer); touchTimer = setTimeout(function () { setHover(-1); }, 3000); }
+      if (!fine || paused || touch) return;
+      ptrX = (e.clientX - rc.left) / layout.cell; ptrY = y; ptrOn = true;
       sync();
     }
-    function onLeave() { ptrOn = false; sync(); }
-    canvas.addEventListener('pointermove', onMove); canvas.addEventListener('pointerleave', onLeave);
-    // events
+    function onLeave(e) {
+      ptrOn = false;
+      if (!e || e.pointerType !== 'touch') setHover(-1);
+      sync();
+    }
+    function onClick(e) {
+      var b = bandOf(yCells(e));
+      setHover(b);
+      toggle(b);
+    }
+    function onKey(e) {
+      var k = e.key, nb = focusBand;
+      if (k === 'ArrowDown' || k === 'ArrowRight') nb = Math.min(4, focusBand + 1);
+      else if (k === 'ArrowUp' || k === 'ArrowLeft') nb = Math.max(0, focusBand - 1);
+      else if (k === 'Tab') {
+        if (!e.shiftKey && focusBand < 4) nb = focusBand + 1;
+        else if (e.shiftKey && focusBand > 0) nb = focusBand - 1;
+        else return;
+      } else if (k === 'Enter' || k === ' ' || k === 'Spacebar') {
+        e.preventDefault(); toggle(focusBand); return;
+      } else return;
+      e.preventDefault();
+      if (nb !== focusBand) {
+        focusBand = nb; refreshNote(); announce(STAGES[nb] + ': ' + noteFor(nb));
+        if (paused) draw();
+      }
+    }
+    function onFocus() { var fv = true; try { fv = canvas.matches(':focus-visible'); } catch (e) { fv = true; } if (!fv) return; if (focusBand < 0) focusBand = 0; refreshNote(); announce(STAGES[focusBand] + ': ' + noteFor(focusBand)); if (paused) draw(); }
+    function onBlur() { focusBand = -1; refreshNote(); if (paused) draw(); }
+    canvas.addEventListener('pointermove', onMove); canvas.addEventListener('pointerdown', onMove);
+    canvas.addEventListener('pointerleave', onLeave); canvas.addEventListener('click', onClick);
+    canvas.addEventListener('keydown', onKey); canvas.addEventListener('focus', onFocus); canvas.addEventListener('blur', onBlur);
+
     var resizeTimer = 0;
     function schedule() { clearTimeout(resizeTimer); resizeTimer = setTimeout(resize, 150); }
     var ro = null, mo = null, io = null, mql = null;
@@ -594,41 +578,29 @@
     function onVis() { if (document.hidden) stopLoop(); else sync(); }
     document.addEventListener('visibilitychange', onVis);
 
-    // start
-    build();
-    shown = IDX_BETTER;
-    cur = paused ? IDX_BETTER : IDX_OPS; shown = cur;
-    readColors(); layout = measure();
-    canvas.width = Math.round(layout.w * layout.dpr); canvas.height = Math.round(layout.h * layout.dpr);
-    canvas.style.width = layout.w + 'px'; canvas.style.height = layout.h + 'px';
-    buildBg();
-    snapTo(cur);
+    // start: warm the system up so the scene is already alive
+    var w;
+    for (w = 0; w < 660; w++) simStep(S, 1 / 30, opts);
+    refreshNote();
+    resize();
     sync();
-
-    var imgEl = new Image();
-    imgEl.onload = function () {
-      if (destroyed) return;
-      maskImg = imgEl;
-      installMap(imgEl);
-      if (cur === IDX_MAP && tgt < 0) snapTo(IDX_MAP);
-    };
-    imgEl.onerror = function () { maskFailed = true; };
-    imgEl.src = MASK_SRC;
 
     return {
       update: function () { resize(); },
       destroy: function () {
-        destroyed = true; stopLoop(); clearTimeout(resizeTimer);
+        destroyed = true; stopLoop(); clearTimeout(resizeTimer); clearTimeout(touchTimer);
         if (ro) ro.disconnect(); else window.removeEventListener('resize', schedule);
         if (mo) mo.disconnect();
         if (io) io.disconnect();
         if (mql) { if (mql.removeEventListener) mql.removeEventListener('change', recolor); else if (mql.removeListener) mql.removeListener(recolor); }
         document.removeEventListener('visibilitychange', onVis);
-        canvas.removeEventListener('pointermove', onMove); canvas.removeEventListener('pointerleave', onLeave);
-        if (stageBox.parentNode) stageBox.parentNode.removeChild(stageBox);
+        [stageBox, note, live].forEach(function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
       }
     };
   }
 
-  return { STAGES: STAGES, ease: ease, lerp: lerp, resample: resample, gridPoints: gridPoints, mount: mount };
+  return {
+    STAGES: STAGES, ease: ease, lerp: lerp, fmt: fmt, createSim: createSim, simStep: simStep,
+    removedPct: removedPct, GEO: { W: W, H: H, BANDS: BANDS, POOL: POOL, CH_N: CH_N }, mount: mount
+  };
 });
